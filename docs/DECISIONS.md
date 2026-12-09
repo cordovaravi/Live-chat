@@ -1,0 +1,39 @@
+# Decisions and defaults
+
+## Decided by you
+- Video and private shows: **LiveKit, self-hosted** on our own servers. No Cloudflare, no cloud plans.
+- **1 coin = ₹1.**
+- Phones default to **480p** (option B from the plan); 720p on choice. Data saver and audio-only available.
+- Chat exists **only during a live stream**: no DMs, nothing stored, everything closes when the stream ends.
+- Private shows (text / voice / video, limited seats) **only during a live stream**.
+- Razorpay in **test mode**; payouts via **RazorpayX** to UPI or bank.
+- Business model in the style of tipping-led live platforms, adapted to gaming: coins, gifts, paid pinned messages,
+  tip menu, tip goals, paid private shows, supporter levels and leaderboards. Branding, names and UI are our own.
+
+## Defaults I chose (all easy to change)
+| Default | Where to change |
+| --- | --- |
+| Stream keeps running during a private show: game stays public, creator's camera + mic move to the private room. | `src/app/(site)/studio/Studio.tsx` (`openShow`) |
+| Private shows priced **per minute** by default (per-seat also available), **up to 8 seats**. First minute charged on join, then every minute by the worker; viewer leaves automatically when out of coins. | `src/lib/config.ts` `PRIVATE_SHOW` |
+| **70 / 30** creator / platform split. | `CREATOR_SHARE_PERCENT` env |
+| Earnings held **7 days** before withdrawal; minimum withdrawal **₹500**; every payout approved by an admin. | `EARNINGS_HOLD_DAYS`, `MIN_PAYOUT_RUPEES` env |
+| Coin packs ₹100 / ₹500 (+25) / ₹1,000 (+75) / ₹5,000 (+500). Gifts 10–5,000 coins. Shoutout tiers 20 / 100 / 500 / 2,000 coins. Supporter levels at 100 / 1k / 5k / 25k / 100k coins spent. | `src/lib/config.ts` |
+| Voice/video private shows need an 18+ confirmation. 5 reports from different people in 24 h auto-suspend an account until an admin reviews. | `AUTO_BAN_REPORTS` env |
+| Paid pinned messages are called **Shoutouts** in the UI (original name). | UI copy |
+| Deploy: Docker Compose on any VPS / dedicated server; OVH APAC recommended in the plan. | `docs/DEPLOY.md` |
+
+## Where the build differs from the plan, and why
+- **Better Auth + plain Postgres instead of self-hosted Supabase.** Self-hosted Supabase is about ten containers;
+  we only needed auth and a database. Better Auth gives Google, Discord and email OTP in the app itself with one
+  Postgres. Moving to Supabase later is possible since the schema is plain SQL.
+- **Per-minute billing charges in advance each minute** rather than holding coins up front. Simpler and fair:
+  you pay for the minute you're about to watch, and leave automatically when you can't pay the next one.
+- **No “went live” notifications yet** (planned for Phase 2 with web push), and no stream thumbnails
+  (cards use game-coloured tiles; thumbnails need LiveKit Egress).
+- Chat rate limits live in app memory. Fine for one app server; move to Redis when running several.
+
+## Before real money
+- Business KYC with Razorpay and RazorpayX, live keys, webhook secrets.
+- Have a CA confirm GST on coin sales and TDS on payouts; have the Terms and Privacy drafts reviewed.
+- TURN over TLS on 443 for strict mobile networks (needs a certificate for the LiveKit domain).
+- Load test LiveKit on the chosen servers with throttled clients.
