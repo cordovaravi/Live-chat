@@ -1,0 +1,79 @@
+# Production stack for one server (app + media). See docs/DEPLOY.md.
+# LiveKit, Ingress and Caddy use host networking (LiveKit needs a large UDP port range).
+name: livechat
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: livechat
+      POSTGRES_USER: livechat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: ["./deploy/data/postgres:/var/lib/postgresql/data"]
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U livechat"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:6379:6379"]
+
+  livekit:
+    image: livekit/livekit-server:v1.13
+    restart: unless-stopped
+    network_mode: host
+    command: ["--config", "/etc/livekit.yaml"]
+    volumes: ["./deploy/generated/livekit.yaml:/etc/livekit.yaml:ro"]
+    depends_on: [redis]
+
+  ingress:
+    image: livekit/ingress:latest
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      INGRESS_CONFIG_FILE: /etc/ingress.yaml
+    volumes: ["./deploy/generated/ingress.yaml:/etc/ingress.yaml:ro"]
+    depends_on: [redis, livekit]
+
+  app:
+    image: livechat-app
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: https://${APP_DOMAIN}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://livechat:${POSTGRES_PASSWORD}@postgres:5432/livechat
+      LIVEKIT_URL: https://${LIVE_DOMAIN}
+      NEXT_PUBLIC_SITE_URL: https://${APP_DOMAIN}
+      NEXT_PUBLIC_LIVEKIT_URL: wss://${LIVE_DOMAIN}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  worker:
+    image: livechat-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      APP_INTERNAL_URL: http://app:3000
+    command: ["node", "scripts/worker.mjs"]
+    depends_on: [app]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      LIVE_DOMAIN: ${LIVE_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/data/caddy:/data
