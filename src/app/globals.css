@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0c0e16;
+  --color-surface: #151826;
+  --color-raised: #1d2133;
+  --color-line: #2a2f45;
+  --color-muted: #8b93b0;
+  --color-text: #e8ebf5;
+  --color-ember: #ff6b3d;
+  --color-ember-strong: #ff4f1a;
+  --color-aqua: #2dd4bf;
+  --color-live: #ef4444;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+html { color-scheme: dark; }
+body { background: var(--color-ink); color: var(--color-text); -webkit-tap-highlight-color: transparent; }
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-ember text-white hover:bg-ember-strong;
+}
+@utility btn-ghost {
+  @apply btn border border-line bg-surface text-text hover:bg-raised;
+}
+@utility input {
+  @apply w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm text-text placeholder:text-muted focus:border-ember focus:outline-none;
+}
+@utility card {
+  @apply rounded-xl border border-line bg-surface;
+}
+@utility label {
+  @apply mb-1 block text-xs font-medium uppercase tracking-wide text-muted;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } 15% { transform: none; opacity: 1; } 85% { opacity: 1; } to { opacity: 0; } }
+.alert-rise { animation: rise 5s ease-out forwards; }
