@@ -12,7 +12,8 @@
     "db:migrate": "node scripts/migrate.mjs",
     "worker": "node scripts/worker.mjs",
     "test:e2e": "node tests/e2e/smoke.mjs",
-    "test:e2e:kyc": "node tests/e2e/kyc.mjs"
+    "test:e2e:kyc": "node tests/e2e/kyc.mjs",
+    "test:e2e:payouts": "node tests/e2e/payouts.mjs"
   },
   "engines": {
     "node": ">=22"

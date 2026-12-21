@@ -55,7 +55,7 @@ export const POST = handler(async (req: Request) => {
       "select id, label, coins from tip_menu_items where id = $1 and creator_id = $2 and active",
       [b.itemId, s.creator_id],
     );
-    if (!item) throw new HttpError(404, "That tip menu item is no longer available");
+    if (!item) throw new HttpError(404, "That request is no longer available");
     coins = item.coins;
     label = item.label;
     itemId = item.id;

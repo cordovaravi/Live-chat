@@ -120,8 +120,8 @@ export function WatchRoom(props: {
   async function leaveCall(reason: "left" | "closed" | "removed") {
     if (call && reason === "left") await api(`/api/private-shows/${call.info.showId}/leave`, {}).catch(() => {});
     setCall(null);
-    if (reason === "closed") pushLine({ kind: "system", id: crypto.randomUUID(), text: "The private session has ended." });
-    if (reason === "removed") pushLine({ kind: "system", id: crypto.randomUUID(), text: "You left the private session (removed or out of coins)." });
+    if (reason === "closed") pushLine({ kind: "system", id: crypto.randomUUID(), text: "The 1:1 session has ended." });
+    if (reason === "removed") pushLine({ kind: "system", id: crypto.randomUUID(), text: "You left the 1:1 session (removed or out of coins)." });
   }
 
   return (
@@ -137,7 +137,7 @@ export function WatchRoom(props: {
           <SupportSheet streamId={props.streamId} initialBalance={props.balance} tipMenu={props.tipMenu} signedIn={!!props.me} disabled={ended} />
           {show && !ended && !call && props.me?.userId !== props.creatorId && (
             <button className="btn-ghost border-aqua text-aqua" onClick={() => (props.me ? setJoinStep("rules") : (location.href = "/signin"))}>
-              🔒 Join private {show.mode} show · {priceLabel(show)} · {show.seatsLeft} seat{show.seatsLeft === 1 ? "" : "s"} left
+              🔒 Join {show.mode} 1:1 session · {priceLabel(show)} · {show.seatsLeft} seat{show.seatsLeft === 1 ? "" : "s"} left
             </button>
           )}
         </div>
@@ -168,9 +168,9 @@ export function WatchRoom(props: {
       />
 
       {joinStep !== "idle" && show && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Join private session">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Join 1:1 session">
           <div className="card max-w-md space-y-3 p-5">
-            <h2 className="text-lg font-bold">Join {props.creatorName}’s private {show.mode} show</h2>
+            <h2 className="text-lg font-bold">Join {props.creatorName}’s {show.mode} 1:1 session</h2>
             <p className="text-sm">
               Price: <b>{priceLabel(show)}</b>.{" "}
               {show.pricing === "per_minute"

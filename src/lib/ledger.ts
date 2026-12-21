@@ -169,3 +169,28 @@ export async function releasePayout(c: Tx, creatorId: string, paise: number, pay
     ],
   });
 }
+
+/**
+ * What fans spent on a creator and how it split: the platform fee and the creator's share.
+ * Read from the same transactions that credited the creator, so it always matches the ledger.
+ */
+export async function earningsSplit(c: Tx | typeof pool, creatorId: string) {
+  const r = await c.query<{ fans_paise: string; fee_paise: string; creator_paise: string }>(
+    `with credits as (
+       select e.txn_id, e.amount_paise from ledger_entries e
+       join ledger_accounts a on a.id = e.account_id and a.kind = 'earnings' and a.owner_id = $1
+       join ledger_txns t on t.id = e.txn_id and t.kind not like 'payout%'
+       where e.amount_paise > 0
+     )
+     select coalesce((select sum(amount_paise) from credits), 0) as creator_paise,
+            coalesce((select sum(e.amount_paise) from ledger_entries e
+                      join ledger_accounts a on a.id = e.account_id and a.kind = 'platform_revenue'
+                      where e.txn_id in (select txn_id from credits) and e.amount_paise > 0), 0) as fee_paise,
+            coalesce((select -sum(e.amount_paise) from ledger_entries e
+                      join ledger_accounts a on a.id = e.account_id and a.kind = 'wallet'
+                      where e.txn_id in (select txn_id from credits)), 0) as fans_paise`,
+    [creatorId],
+  );
+  const row = r.rows[0];
+  return { fans: Number(row.fans_paise), fee: Number(row.fee_paise), creator: Number(row.creator_paise) };
+}
