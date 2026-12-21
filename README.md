@@ -1,10 +1,10 @@
-# LiveChat
+# City Evening
 
 Live gaming streams for India with about one second of delay, stream-only chat, gifts, tip menus,
 tip goals, paid private shows and creator payouts. Self-hosted: everything runs on your own servers
 with Docker Compose (no Cloudflare, no per-minute video bills).
 
-> LiveChat is an original brand. Name, logo, colours and UI are our own.
+> City Evening (working name LiveChat) is an original brand. Name, logo, colours and UI are our own.
 
 ## What's in the MVP
 

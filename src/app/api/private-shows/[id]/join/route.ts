@@ -17,10 +17,10 @@ export const POST = handler(async (_req: Request, ctx: Ctx) => {
   const { id } = await ctx.params;
   const out = await tx(async (c) => {
     const show = (await c.query<ShowRow>("select * from private_shows where id = $1 for update", [id])).rows[0];
-    if (!show || show.status !== "open") throw new HttpError(410, "This private show has closed");
+    if (!show || show.status !== "open") throw new HttpError(410, "This private session has closed");
     if (show.creator_id === v.userId) throw new HttpError(400, "You are hosting this show");
     if (show.mode !== "text" && !v.profile.age_confirmed_at) {
-      throw new HttpError(403, "Voice and video private shows are 18+. Confirm your age in your profile first.");
+      throw new HttpError(403, "Voice and video private sessions are 18+. Confirm your age in your profile first.");
     }
     const banned = await c.query(
       "select 1 from stream_bans where stream_id = $1 and user_id = $2 and (until is null or until > now())",

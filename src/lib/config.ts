@@ -20,9 +20,9 @@ export const COIN_PACKS = [
 ] as const;
 
 export const GIFTS = [
-  { code: "gg", name: "GG", emoji: "🎮", coins: 10 },
-  { code: "fire", name: "On Fire", emoji: "🔥", coins: 50 },
-  { code: "trophy", name: "Trophy", emoji: "🏆", coins: 200 },
+  { code: "gg", name: "Thank you", emoji: "🙏", coins: 10 },
+  { code: "fire", name: "Great point", emoji: "💡", coins: 50 },
+  { code: "trophy", name: "Gold star", emoji: "🌟", coins: 200 },
   { code: "rocket", name: "Rocket", emoji: "🚀", coins: 1000 },
   { code: "crown", name: "Crown", emoji: "👑", coins: 5000 },
 ] as const;
@@ -51,10 +51,12 @@ export const LANGUAGES = [
 ] as const;
 
 export const SITE = {
-  name: "LiveChat",
+  // Brand and domain come from env so the domain can be connected later without code changes.
+  name: process.env.NEXT_PUBLIC_SITE_NAME ?? "City Evening",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   description:
-    "Watch gaming creators live with about one second of delay, chat during the stream, send gifts and join private shows. Made for India, light on data.",
+    "Live classes, workshops and creator streams with about one second of delay. Ask questions in chat, support creators with gifts, and book a private session during the stream. Made for India, light on data.",
+  tagline: "Live classes and creator streams",
 };
 
 export function superchatTier(coins: number) {
@@ -71,12 +73,12 @@ export function splitPaise(totalPaise: number, creatorPercent = CREATOR_SHARE_PE
 
 // Supporter levels, from lifetime coins spent. Shown as a badge next to the name in chat.
 export const LEVELS = [
-  { level: 1, min: 0, name: "Rookie", color: "#94a3b8" },
+  { level: 1, min: 0, name: "Newcomer", color: "#94a3b8" },
   { level: 2, min: 100, name: "Regular", color: "#38bdf8" },
   { level: 3, min: 1_000, name: "Supporter", color: "#34d399" },
-  { level: 4, min: 5_000, name: "Champion", color: "#facc15" },
+  { level: 4, min: 5_000, name: "Patron", color: "#facc15" },
   { level: 5, min: 25_000, name: "Legend", color: "#f472b6" },
-  { level: 6, min: 100_000, name: "Mythic", color: "#a78bfa" },
+  { level: 6, min: 100_000, name: "Benefactor", color: "#a78bfa" },
 ] as const;
 
 export function levelFor(spentCoins: number) {

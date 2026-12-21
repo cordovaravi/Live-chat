@@ -33,7 +33,7 @@ function defaultQuality(): Quality {
 }
 
 /**
- * The public stream player. Subscribes to the creator's game screen (main) and camera (picture-in-picture).
+ * The public stream player. Subscribes to the creator's shared screen (main) and camera (picture-in-picture).
  * All room events (chat, gifts, goals...) are passed up through onEvent.
  */
 export function Player({
@@ -204,7 +204,7 @@ export function Player({
           {status === "ended" && (
             <>
               <p className="text-lg font-bold">Stream ended</p>
-              <p className="text-sm text-muted">Chat and private shows have closed. Follow to know when they’re back.</p>
+              <p className="text-sm text-muted">Chat and private sessions have closed. Follow to know when they’re back.</p>
             </>
           )}
           {status === "error" && (

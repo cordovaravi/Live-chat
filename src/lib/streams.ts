@@ -2,7 +2,7 @@ import "server-only";
 import { q, q1, tx } from "./db";
 import { broadcast, closeRoom, publicRoomName } from "./livekit";
 
-/** Close a private show: end every seat, tell the public room, drop the private room. */
+/** Close a private session: end every seat, tell the public room, drop the private room. */
 export async function closePrivateShow(showId: string) {
   const show = await tx(async (c) => {
     const r = await c.query<{ id: string; room_name: string; stream_id: string; creator_id: string }>(
@@ -22,7 +22,7 @@ export async function closePrivateShow(showId: string) {
   await closeRoom(show.room_name);
 }
 
-/** End a live stream: closes any private show, tells viewers, then deletes the room (which disconnects everyone). */
+/** End a live stream: closes any private session, tells viewers, then deletes the room (which disconnects everyone). */
 export async function endStream(streamId: string) {
   const s = await q1<{ id: string; creator_id: string; room_name: string }>(
     `update streams set status = 'ended', ended_at = now() where id = $1 and status = 'live'

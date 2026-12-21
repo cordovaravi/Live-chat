@@ -109,7 +109,7 @@ const run = Date.now().toString(36);
 const creator = new User(`creator_${run}@test.local`);
 const viewer = new User(`viewer_${run}@test.local`);
 const admin = new User(`admin@test.local`);
-console.log("LiveChat e2e smoke test");
+console.log("City Evening e2e smoke test");
 
 // ---- Sign-up and onboarding ----
 await creator.signIn();
@@ -117,22 +117,22 @@ await viewer.signIn();
 ok("email OTP sign-in works for creator and viewer");
 const handle = `cr_${run}`.slice(0, 24);
 assert.equal((await creator.req(`/api/handle-check?h=${handle}`)).json.available, true);
-assert.equal((await creator.req("/api/profile", { body: { handle, displayName: "Creator E2E", mainGame: "bgmi", isCreator: true, ageConfirmed: true } })).status, 200);
+assert.equal((await creator.req("/api/profile", { body: { handle, displayName: "Creator E2E", mainGame: "coding", isCreator: true, ageConfirmed: true } })).status, 200);
 assert.equal((await creator.req(`/api/handle-check?h=${handle}`)).json.available, false);
-assert.equal((await viewer.req("/api/profile", { body: { handle, displayName: "Dup" } })).status, 409);
+assert.equal((await viewer.req("/api/profile", { body: { handle, displayName: "Dup", ageConfirmed: true } })).status, 409);
 assert.equal((await viewer.req("/api/profile", { body: { handle: `vw_${run}`.slice(0, 24), displayName: "Viewer E2E", ageConfirmed: true } })).status, 200);
 ok("onboarding with live handle check; duplicate handle refused");
 
 // ---- Go live and watch ----
 assert.equal((await viewer.req("/api/streams", { body: { title: "x", gameSlug: null, language: "en", source: "browser" } })).status, 403);
-const live = await creator.req("/api/streams", { body: { title: "E2E ranked grind", gameSlug: "bgmi", language: "hi", tags: ["ranked"], source: "browser" } });
+const live = await creator.req("/api/streams", { body: { title: "E2E live class", gameSlug: "coding", language: "hi", tags: ["ranked"], source: "browser" } });
 assert.equal(live.status, 200, JSON.stringify(live.json));
 const streamId = live.json.streamId;
 assert.equal((await creator.req("/api/streams", { body: { title: "again", gameSlug: null, language: "en", source: "browser" } })).status, 409);
 ok("creator goes live (non-creators refused, one live stream at a time)");
 
-const home = await viewer.req("/?game=bgmi");
-assert.ok(String(home.json).includes("E2E ranked grind"), "stream missing from live feed");
+const home = await viewer.req("/?cat=coding");
+assert.ok(String(home.json).includes("E2E live class"), "stream missing from live feed");
 const channel = await new User("anon").req(`/c/${handle}`);
 assert.equal(channel.status, 200);
 assert.ok(String(channel.json).includes('"isLiveBroadcast":true'), "JSON-LD BroadcastEvent missing");
@@ -238,7 +238,7 @@ assert.equal(rejoin.status, 200);
 assert.equal((await viewer.req("/api/wallet")).json.coins, 630, "rejoin charged again");
 const third = new User(`third_${run}@test.local`);
 await third.signIn();
-await third.req("/api/profile", { body: { handle: `th_${run}`.slice(0, 24), displayName: "Third" } });
+await third.req("/api/profile", { body: { handle: `th_${run}`.slice(0, 24), displayName: "Third", ageConfirmed: true } });
 const full = await third.req(`/api/private-shows/${showId}/join`, { body: {} });
 assert.ok([403, 409].includes(full.status));
 ok("private show: opens during stream, one at a time, seat limit, first minute charged, rejoin free");
@@ -300,7 +300,7 @@ ok("KYC saved with PAN encrypted; earnings stay on hold and the ledger can't be 
 
 // Admin approves a payout once money is available (test credit via the ledger, then reject + failed send paths).
 await admin.signIn();
-await admin.req("/api/profile", { body: { handle: `ad_${run}`.slice(0, 24), displayName: "Admin" } });
+await admin.req("/api/profile", { body: { handle: `ad_${run}`.slice(0, 24), displayName: "Admin", ageConfirmed: true } });
 await db.query("begin");
 const t = await db.query("insert into ledger_txns (kind, idempotency_key) values ('test_matured', $1) returning id", [randomUUID()]);
 const earnAcct = (await db.query("select id from ledger_accounts where owner_id = $1 and kind = 'earnings'", [creator.id])).rows[0].id;

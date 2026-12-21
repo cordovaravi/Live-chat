@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { COIN_PACKS } from "@/lib/config";
+import { COIN_PACKS, SITE } from "@/lib/config";
 import { q } from "@/lib/db";
 import { walletCoins } from "@/lib/ledger";
 import { getViewer } from "@/lib/session";
@@ -14,8 +14,8 @@ const KIND_LABEL: Record<string, string> = {
   gift: "Gift",
   superchat: "Shoutout",
   tip_menu: "Tip menu",
-  private_show_minute: "Private show (minute)",
-  private_show_seat: "Private show (seat)",
+  private_show_minute: "Private session (minute)",
+  private_show_seat: "Private session (seat)",
 };
 
 export default async function WalletPage() {
@@ -37,7 +37,7 @@ export default async function WalletPage() {
       <div>
         <h1 className="text-2xl font-extrabold">Wallet</h1>
         <p className="mt-1 text-4xl font-extrabold">🪙 {coins.toLocaleString("en-IN")}</p>
-        <p className="text-sm text-muted">1 coin = ₹1. Coins are for use on LiveChat only and can’t be cashed out by viewers.</p>
+        <p className="text-sm text-muted">1 coin = ₹1. Coins are for use on {SITE.name} only and can’t be cashed out by viewers.</p>
       </div>
       <BuyCoins packs={COIN_PACKS.map((p) => ({ ...p }))} testMode={(process.env.RAZORPAY_KEY_ID ?? "").startsWith("rzp_test_")} />
       <section>

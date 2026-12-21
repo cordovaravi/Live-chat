@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { q1 } from "@/lib/db";
 
-const RESERVED = new Set(["admin", "api", "studio", "wallet", "settings", "support", "livechat", "official", "help", "games", "c"]);
+const RESERVED = new Set(["admin", "api", "studio", "wallet", "settings", "support", "livechat", "cityevening", "city_evening", "official", "help", "games", "categories", "cookies", "c"]);
 
 export async function GET(req: Request) {
   const h = (new URL(req.url).searchParams.get("h") ?? "").toLowerCase();

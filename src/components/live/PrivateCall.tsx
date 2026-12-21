@@ -30,7 +30,7 @@ function Tile({ p, big }: { p: Participant; big: boolean }) {
 }
 
 /**
- * A private show call (text, voice or video). Used by viewers who bought a seat and by the hosting creator.
+ * A private session call (text, voice or video). Used by viewers who bought a seat and by the hosting creator.
  */
 export function PrivateCall({
   token,
@@ -134,7 +134,7 @@ export function PrivateCall({
       <div className="mb-2 flex items-center gap-2">
         <span className="rounded bg-aqua px-2 py-0.5 text-xs font-bold uppercase text-black">Private · {mode}</span>
         <span className="text-xs text-muted">{priceLabel} · {people.length} in room · not recorded</span>
-        <button className="btn-ghost ml-auto px-3 py-1" onClick={() => onClose("left")}>{isHost ? "End private show" : "Leave"}</button>
+        <button className="btn-ghost ml-auto px-3 py-1" onClick={() => onClose("left")}>{isHost ? "End private session" : "Leave"}</button>
       </div>
       {err && <p className="mb-2 text-sm text-yellow-300">{err}</p>}
       {room.state === ConnectionState.Reconnecting && <p className="mb-2 text-sm text-muted">Reconnecting…</p>}

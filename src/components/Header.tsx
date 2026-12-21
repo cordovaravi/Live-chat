@@ -3,6 +3,7 @@ import { walletCoins } from "@/lib/ledger";
 import { getViewer } from "@/lib/session";
 import { Avatar } from "./Avatar";
 import { Logo } from "./Logo";
+import { SITE } from "@/lib/config";
 
 export async function Header() {
   const v = await getViewer();
@@ -10,12 +11,12 @@ export async function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-ink/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-3 sm:px-5">
-        <Link href="/" aria-label="LiveChat home">
+        <Link href="/" aria-label={`${SITE.name} home`}>
           <Logo className="text-lg" />
         </Link>
         <nav className="hidden items-center gap-1 text-sm md:flex" aria-label="Main">
           <Link className="rounded-md px-3 py-1.5 hover:bg-surface" href="/">Live</Link>
-          <Link className="rounded-md px-3 py-1.5 hover:bg-surface" href="/games">Games</Link>
+          <Link className="rounded-md px-3 py-1.5 hover:bg-surface" href="/categories">Categories</Link>
           {v?.profile && <Link className="rounded-md px-3 py-1.5 hover:bg-surface" href="/following">Following</Link>}
         </nav>
         <div className="ml-auto flex items-center gap-2">

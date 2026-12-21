@@ -10,6 +10,18 @@
 - Business model in the style of tipping-led live platforms, adapted to gaming: coins, gifts, paid pinned messages,
   tip menu, tip goals, paid private shows, supporter levels and leaderboards. Branding, names and UI are our own.
 
+## Rebrand (2026-12-21)
+- Audience is now **teachers, coaches and content creators** (gaming is one category), not gamers only.
+  Creators go live to earn extra (gifts, tip menu, goals) and viewers can connect directly in paid private sessions.
+- Brand: **City Evening**. Name comes from `NEXT_PUBLIC_SITE_NAME`, domain from `NEXT_PUBLIC_SITE_URL` / `APP_DOMAIN`;
+  both are build-time, so rebuild after changing them. "Private shows" are called **private sessions** in the UI.
+- Categories replace games (migration `003_categories.sql`). The table and columns keep their old names (`games`, `game_slug`).
+  `/games` URLs redirect to `/categories`.
+- **Whole site is 18+**: a first-visit age gate (cookie `ce_age_ok`), and creating a profile requires confirming 18+.
+- **Cookie consent** banner (Accept all / Essential only, cookie `ce_consent`) and a `/cookies` policy page.
+  No analytics run today; gate any future analytics on `hasOptionalConsent()` in `src/lib/consent.ts`.
+- Payments are unchanged (Razorpay test mode) and will be connected to live keys later.
+
 ## Defaults I chose (all easy to change)
 | Default | Where to change |
 | --- | --- |

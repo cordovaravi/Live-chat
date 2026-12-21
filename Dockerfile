@@ -9,8 +9,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ARG NEXT_PUBLIC_SITE_URL=https://example.com
+ARG NEXT_PUBLIC_SITE_NAME="City Evening"
 # Placeholder so the build can load the auth module; the real secret comes from .env at runtime.
-ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL NEXT_TELEMETRY_DISABLED=1 BETTER_AUTH_SECRET=build-only-placeholder-secret-0000000000
+ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL NEXT_PUBLIC_SITE_NAME=$NEXT_PUBLIC_SITE_NAME NEXT_TELEMETRY_DISABLED=1 BETTER_AUTH_SECRET=build-only-placeholder-secret-0000000000
 RUN npm run build
 
 FROM node:22-bookworm-slim AS run

@@ -5,9 +5,9 @@ import { useState } from "react";
 import { api } from "./events";
 
 const GIFTS = [
-  { code: "gg", name: "GG", emoji: "🎮", coins: 10 },
-  { code: "fire", name: "On Fire", emoji: "🔥", coins: 50 },
-  { code: "trophy", name: "Trophy", emoji: "🏆", coins: 200 },
+  { code: "gg", name: "Thank you", emoji: "🙏", coins: 10 },
+  { code: "fire", name: "Great point", emoji: "💡", coins: 50 },
+  { code: "trophy", name: "Gold star", emoji: "🌟", coins: 200 },
   { code: "rocket", name: "Rocket", emoji: "🚀", coins: 1000 },
   { code: "crown", name: "Crown", emoji: "👑", coins: 5000 },
 ];

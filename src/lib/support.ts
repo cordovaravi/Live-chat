@@ -30,7 +30,7 @@ export interface Supporter {
   spent_coins: number;
 }
 
-/** Top supporters of a creator over a window, read from the ledger (gifts, tips, private shows). */
+/** Top supporters of a creator over a window, read from the ledger (gifts, tips, private sessions). */
 export function topSupporters(creatorId: string, opts: { days?: number; streamStartedAt?: string; limit?: number } = {}) {
   const since = opts.streamStartedAt ?? new Date(Date.now() - (opts.days ?? 30) * 86_400_000).toISOString();
   return q<Supporter>(

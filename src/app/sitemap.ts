@@ -16,8 +16,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   return [
     { url: `${SITE.url}/`, changeFrequency: "always", priority: 1 },
-    { url: `${SITE.url}/games`, changeFrequency: "hourly", priority: 0.8 },
-    ...gameRows.map((g) => ({ url: `${SITE.url}/games/${g.slug}`, changeFrequency: "hourly" as const, priority: 0.7 })),
+    { url: `${SITE.url}/categories`, changeFrequency: "hourly", priority: 0.8 },
+    ...gameRows.map((g) => ({ url: `${SITE.url}/categories/${g.slug}`, changeFrequency: "hourly" as const, priority: 0.7 })),
     ...channels.map((c) => ({
       url: `${SITE.url}/c/${c.handle}`,
       lastModified: new Date(c.updated),

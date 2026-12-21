@@ -120,8 +120,8 @@ export function WatchRoom(props: {
   async function leaveCall(reason: "left" | "closed" | "removed") {
     if (call && reason === "left") await api(`/api/private-shows/${call.info.showId}/leave`, {}).catch(() => {});
     setCall(null);
-    if (reason === "closed") pushLine({ kind: "system", id: crypto.randomUUID(), text: "The private show has ended." });
-    if (reason === "removed") pushLine({ kind: "system", id: crypto.randomUUID(), text: "You left the private show (removed or out of coins)." });
+    if (reason === "closed") pushLine({ kind: "system", id: crypto.randomUUID(), text: "The private session has ended." });
+    if (reason === "removed") pushLine({ kind: "system", id: crypto.randomUUID(), text: "You left the private session (removed or out of coins)." });
   }
 
   return (
@@ -168,7 +168,7 @@ export function WatchRoom(props: {
       />
 
       {joinStep !== "idle" && show && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Join private show">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Join private session">
           <div className="card max-w-md space-y-3 p-5">
             <h2 className="text-lg font-bold">Join {props.creatorName}’s private {show.mode} show</h2>
             <p className="text-sm">

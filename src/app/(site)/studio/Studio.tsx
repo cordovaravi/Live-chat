@@ -175,7 +175,7 @@ export function Studio(props: {
   }
 
   async function endLive() {
-    if (!live || !confirm("End the stream? Chat and any private show will close for everyone.")) return;
+    if (!live || !confirm("End the stream? Chat and any private session will close for everyone.")) return;
     setBusy(true);
     try {
       await api(`/api/streams/${live.id}`, undefined, "DELETE");
@@ -216,7 +216,7 @@ export function Studio(props: {
     if (!live) return;
     setErr(null);
     try {
-      // Default model: the game screen stays public; the creator's camera and mic move to the private room.
+      // Default model: the shared screen stays public; the creator's camera and mic move to the private room.
       if (showForm.mode !== "text" && roomRef.current) {
         await roomRef.current.localParticipant.setCameraEnabled(false);
         await roomRef.current.localParticipant.setMicrophoneEnabled(false);
@@ -281,19 +281,19 @@ export function Studio(props: {
           <form onSubmit={goLive} className="card space-y-3 p-5">
             <h2 className="font-bold">Go live in 3 steps</h2>
             <ol className="list-decimal space-y-1 pl-5 text-sm text-muted">
-              <li>Name your stream and pick the game.</li>
+              <li>Name your class or stream and pick a category.</li>
               <li>Choose browser (no install) or OBS.</li>
               <li>Press Go live. Followers can watch right away.</li>
             </ol>
             <label className="block">
               <span className="label">Title</span>
-              <input className="input" required maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Ranked grind, come chat" />
+              <input className="input" required maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Class 12 physics: doubt-clearing hour" />
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
-                <span className="label">Game</span>
+                <span className="label">Category</span>
                 <select className="input" value={form.gameSlug} onChange={(e) => setForm({ ...form, gameSlug: e.target.value })}>
-                  <option value="">Just chatting</option>
+                  <option value="">General</option>
                   {props.games.map((g) => (
                     <option key={g.slug} value={g.slug}>{g.name}</option>
                   ))}
@@ -310,7 +310,7 @@ export function Studio(props: {
             </div>
             <label className="block">
               <span className="label">Tags (comma separated, up to 5)</span>
-              <input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="ranked, tamil, chill" />
+              <input className="input" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="neet, tamil, beginners" />
             </label>
             <fieldset className="flex gap-2">
               <legend className="label">Stream from</legend>
@@ -325,7 +325,7 @@ export function Studio(props: {
             <button className="btn-primary w-full py-3" disabled={busy || (form.source === "obs" && !ingress)}>
               {busy ? "Starting…" : "🔴 Go live"}
             </button>
-            <p className="text-xs text-muted">Browser mode shares your screen (game) plus camera and mic. Use Chrome or Edge on a computer.</p>
+            <p className="text-xs text-muted">Browser mode shares your screen (slides, whiteboard, code or anything else) plus camera and mic. Use Chrome or Edge on a computer.</p>
           </form>
 
           <div className="space-y-4">
@@ -419,7 +419,7 @@ export function Studio(props: {
               </div>
             ) : (
               <form onSubmit={openShow} className="card grid gap-3 p-4 sm:grid-cols-5 sm:items-end">
-                <h2 className="font-bold sm:col-span-5">Open a private show</h2>
+                <h2 className="font-bold sm:col-span-5">Open a private session</h2>
                 <label className="block">
                   <span className="label">Mode</span>
                   <select className="input" value={showForm.mode} onChange={(e) => setShowForm({ ...showForm, mode: e.target.value as ShowInfo["mode"] })}>
@@ -445,7 +445,7 @@ export function Studio(props: {
                 </label>
                 <button className="btn-primary">Open</button>
                 <p className="text-xs text-muted sm:col-span-5">
-                  Your game stays on the public stream. For voice and video, your camera and mic move to the private room until you close it.
+                  Your shared screen stays on the public stream. For voice and video, your camera and mic move to the private room until you close it.
                   {live.source === "obs" && " Streaming from OBS? Mute the OBS mic so the public stream doesn’t hear the private call."}
                 </p>
               </form>

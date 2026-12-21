@@ -1,5 +1,6 @@
 import "server-only";
 import nodemailer, { type Transporter } from "nodemailer";
+import { SITE } from "./config";
 
 let transport: Transporter | null = null;
 
@@ -11,5 +12,5 @@ export async function sendMail(to: string, subject: string, text: string) {
     return;
   }
   transport ??= nodemailer.createTransport(url);
-  await transport.sendMail({ from: process.env.MAIL_FROM ?? "LiveChat <no-reply@localhost>", to, subject, text });
+  await transport.sendMail({ from: process.env.MAIL_FROM ?? `${SITE.name} <no-reply@localhost>`, to, subject, text });
 }

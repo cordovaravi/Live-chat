@@ -17,6 +17,8 @@ export const POST = handler(async (req: Request) => {
   const v = await getViewer();
   if (!v) throw new HttpError(401, "Please sign in");
   const b = Body.parse(await req.json());
+  // The whole site is 18+: a profile can't be created without confirming age.
+  if (!b.ageConfirmed && !v.profile?.age_confirmed_at) throw new HttpError(400, "Please confirm you are 18 or older");
   const role = env.adminEmails.includes(v.email.toLowerCase()) ? "admin" : "user";
   try {
     const row = await q1<{ handle: string }>(
