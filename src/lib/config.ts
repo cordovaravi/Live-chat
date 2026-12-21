@@ -66,7 +66,7 @@ export const SITE = {
   name: process.env.NEXT_PUBLIC_SITE_NAME ?? "City Evening",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   description:
-    "Live classes, workshops and creator streams with about one second of delay. Ask questions in chat, support creators with gifts, and book a private session during the stream. Made for India, light on data.",
+    "Live classes, workshops and creator streams with about one second of delay. Ask questions in chat, support creators with gifts, and book a 1:1 session during the stream. Made for India, light on data.",
   tagline: "Live classes and creator streams",
 };
 

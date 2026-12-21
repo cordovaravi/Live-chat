@@ -142,7 +142,7 @@ export default async function ChannelPage({ params }: Props) {
           <aside className="space-y-4">
             {tipMenu.length > 0 && (
               <section className="card p-4">
-                <h2 className="mb-2 font-bold">Tip menu</h2>
+                <h2 className="mb-2 font-bold">Requests</h2>
                 <ul className="space-y-1 text-sm">
                   {tipMenu.map((t) => (
                     <li key={t.id} className="flex justify-between"><span>{t.label}</span><span className="font-semibold">🪙 {t.coins}</span></li>

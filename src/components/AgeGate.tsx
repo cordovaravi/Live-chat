@@ -39,7 +39,7 @@ export function AgeGate() {
           <>
             <h2 id="age-title" className="text-xl font-extrabold">Are you 18 or older?</h2>
             <p className="text-sm text-muted">
-              {SITE.name} is for adults only. Teachers and creators go live here, take questions, and run paid private sessions, so
+              {SITE.name} is for adults only. Teachers and creators go live here, take questions, and run paid 1:1 sessions, so
               everyone who watches, chats or pays must be 18+.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">

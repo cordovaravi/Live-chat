@@ -14,7 +14,7 @@
 - Audience is now **teachers, coaches and content creators** (gaming is one category), not gamers only.
   Creators go live to earn extra (gifts, tip menu, goals) and viewers can connect directly in paid private sessions.
 - Brand: **City Evening**. Name comes from `NEXT_PUBLIC_SITE_NAME`, domain from `NEXT_PUBLIC_SITE_URL` / `APP_DOMAIN`;
-  both are build-time, so rebuild after changing them. "Private shows" are called **private sessions** in the UI.
+  both are build-time, so rebuild after changing them. "Private shows" are called **1:1 sessions** in the UI.
 - Categories replace games (migration `003_categories.sql`). The table and columns keep their old names (`games`, `game_slug`).
   `/games` URLs redirect to `/categories`.
 - **Whole site is 18+**: a first-visit age gate (cookie `ce_age_ok`), and creating a profile requires confirming 18+.
@@ -32,7 +32,7 @@
 | **One-tap payouts**: a verified creator withdraws everything withdrawable in one tap, sent at once by UPI (IMPS for bank) through RazorpayX, no admin step. Payouts over **₹25,000**, or past **₹50,000** per creator in 24 h, wait for an admin. See `docs/PAYOUTS.md`. | `INSTANT_PAYOUT_MAX_RUPEES`, `INSTANT_PAYOUT_DAILY_MAX_RUPEES` env |
 | Coin packs ₹100 / ₹500 (+25) / ₹1,000 (+75) / ₹5,000 (+500). Gifts 10–5,000 coins. Shoutout tiers 20 / 100 / 500 / 2,000 coins. Supporter levels at 100 / 1k / 5k / 25k / 100k coins spent. | `src/lib/config.ts` |
 | Voice/video private shows need an 18+ confirmation. 5 reports from different people in 24 h auto-suspend an account until an admin reviews. | `AUTO_BAN_REPORTS` env |
-| Paid pinned messages are called **Shoutouts** in the UI (original name). | UI copy |
+| UI labels (2026-12-21): tip button = **Support**, paid pinned message = **Spotlight**, tip menu = **Requests**, tip goal = **Community goal**, private show = **1:1 session**, gifts stay **Gifts**. Code and DB keep the old names (`superchat`, `tip_menu`, `private_show`, goals). | UI copy |
 | Deploy: Docker Compose on any VPS / dedicated server; OVH APAC recommended in the plan. | `docs/DEPLOY.md` |
 
 ## Where the build differs from the plan, and why

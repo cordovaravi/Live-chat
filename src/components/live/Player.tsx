@@ -204,7 +204,7 @@ export function Player({
           {status === "ended" && (
             <>
               <p className="text-lg font-bold">Stream ended</p>
-              <p className="text-sm text-muted">Chat and private sessions have closed. Follow to know when they’re back.</p>
+              <p className="text-sm text-muted">Chat and 1:1 sessions have closed. Follow to know when they’re back.</p>
             </>
           )}
           {status === "error" && (

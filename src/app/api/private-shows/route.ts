@@ -22,7 +22,7 @@ export const POST = handler(async (req: Request) => {
     "select id, room_name from streams where id = $1 and creator_id = $2 and status = 'live'",
     [b.streamId, v.userId],
   );
-  if (!s) throw new HttpError(404, "Go live first: private sessions only run during a live stream");
+  if (!s) throw new HttpError(404, "Go live first: 1:1 sessions only run during a live stream");
   const id = crypto.randomUUID();
   const room = privateRoomName(id);
   try {
@@ -32,7 +32,7 @@ export const POST = handler(async (req: Request) => {
       [id, s.id, v.userId, room, b.mode, b.pricing, b.priceCoins, b.maxSeats],
     );
   } catch (e) {
-    if ((e as { code?: string }).code === "23505") throw new HttpError(409, "A private session is already open");
+    if ((e as { code?: string }).code === "23505") throw new HttpError(409, "A 1:1 session is already open");
     throw e;
   }
   await roomService()

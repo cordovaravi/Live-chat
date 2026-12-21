@@ -175,7 +175,7 @@ export function Studio(props: {
   }
 
   async function endLive() {
-    if (!live || !confirm("End the stream? Chat and any private session will close for everyone.")) return;
+    if (!live || !confirm("End the stream? Chat and any 1:1 session will close for everyone.")) return;
     setBusy(true);
     try {
       await api(`/api/streams/${live.id}`, undefined, "DELETE");
@@ -413,13 +413,13 @@ export function Studio(props: {
               />
             ) : show ? (
               <div className="card flex items-center gap-3 p-4">
-                <span className="text-sm">Your private {show.mode} show is open.</span>
+                <span className="text-sm">Your {show.mode} 1:1 session is open.</span>
                 <button className="btn-primary" onClick={() => void rejoinShow().catch((e) => setErr(e.message))}>Rejoin</button>
                 <button className="btn-ghost" onClick={() => void closeShow()}>Close it</button>
               </div>
             ) : (
               <form onSubmit={openShow} className="card grid gap-3 p-4 sm:grid-cols-5 sm:items-end">
-                <h2 className="font-bold sm:col-span-5">Open a private session</h2>
+                <h2 className="font-bold sm:col-span-5">Open a 1:1 session</h2>
                 <label className="block">
                   <span className="label">Mode</span>
                   <select className="input" value={showForm.mode} onChange={(e) => setShowForm({ ...showForm, mode: e.target.value as ShowInfo["mode"] })}>
@@ -452,7 +452,7 @@ export function Studio(props: {
             )}
 
             <section className="card space-y-3 p-4">
-              <h2 className="font-bold">Tip goal</h2>
+              <h2 className="font-bold">Community goal</h2>
               {goal && <GoalBar {...goal} />}
               <form
                 className="flex flex-wrap gap-2"
@@ -462,7 +462,7 @@ export function Studio(props: {
                   setGoal({ label: goalForm.label, raised: 0, target: goalForm.target });
                 }}
               >
-                <input className="input flex-1" required maxLength={80} placeholder="Goal, e.g. New headset" value={goalForm.label} onChange={(e) => setGoalForm({ ...goalForm, label: e.target.value })} />
+                <input className="input flex-1" required maxLength={80} placeholder="Goal, e.g. New microphone for class" value={goalForm.label} onChange={(e) => setGoalForm({ ...goalForm, label: e.target.value })} />
                 <input className="input w-28" type="number" min={10} value={goalForm.target} onChange={(e) => setGoalForm({ ...goalForm, target: Number(e.target.value) })} />
                 <button className="btn-primary">{goal ? "Replace goal" : "Set goal"}</button>
                 {goal && (
@@ -505,8 +505,8 @@ function TipMenuEditor({
 }) {
   return (
     <section className="card space-y-3 p-5">
-      <h2 className="font-bold">Tip menu</h2>
-      <p className="text-xs text-muted">Fixed-price requests viewers can buy during your stream, like “Pick my loadout” or “Shout-out on stream”.</p>
+      <h2 className="font-bold">Requests</h2>
+      <p className="text-xs text-muted">Fixed-price requests viewers can buy during your stream, like “Song request” or “Doubt solved”.</p>
       <ul className="space-y-1 text-sm">
         {items.map((i) => (
           <li key={i.id} className="flex items-center justify-between gap-2">
@@ -527,7 +527,7 @@ function TipMenuEditor({
         ))}
       </ul>
       <form onSubmit={onAdd} className="flex gap-2">
-        <input className="input flex-1" required maxLength={60} placeholder="New item" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
+        <input className="input flex-1" required maxLength={60} placeholder="New request, e.g. Doubt solved" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
         <input className="input w-24" type="number" min={1} max={50000} value={form.coins} onChange={(e) => setForm({ ...form, coins: Number(e.target.value) })} />
         <button className="btn-ghost">Add</button>
       </form>
