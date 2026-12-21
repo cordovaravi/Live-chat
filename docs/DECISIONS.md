@@ -28,7 +28,8 @@
 | Stream keeps running during a private show: game stays public, creator's camera + mic move to the private room. | `src/app/(site)/studio/Studio.tsx` (`openShow`) |
 | Private shows priced **per minute** by default (per-seat also available), **up to 8 seats**. First minute charged on join, then every minute by the worker; viewer leaves automatically when out of coins. | `src/lib/config.ts` `PRIVATE_SHOW` |
 | **70 / 30** creator / platform split. | `CREATOR_SHARE_PERCENT` env |
-| Earnings held **7 days** before withdrawal; minimum withdrawal **₹500**; every payout approved by an admin. | `EARNINGS_HOLD_DAYS`, `MIN_PAYOUT_RUPEES` env |
+| Earnings held **2 days** before withdrawal (decided 2026-12-21: about when Razorpay settles to us); minimum withdrawal **₹100**. | `EARNINGS_HOLD_DAYS`, `MIN_PAYOUT_RUPEES` env |
+| **One-tap payouts**: a verified creator withdraws everything withdrawable in one tap, sent at once by UPI (IMPS for bank) through RazorpayX, no admin step. Payouts over **₹25,000**, or past **₹50,000** per creator in 24 h, wait for an admin. See `docs/PAYOUTS.md`. | `INSTANT_PAYOUT_MAX_RUPEES`, `INSTANT_PAYOUT_DAILY_MAX_RUPEES` env |
 | Coin packs ₹100 / ₹500 (+25) / ₹1,000 (+75) / ₹5,000 (+500). Gifts 10–5,000 coins. Shoutout tiers 20 / 100 / 500 / 2,000 coins. Supporter levels at 100 / 1k / 5k / 25k / 100k coins spent. | `src/lib/config.ts` |
 | Voice/video private shows need an 18+ confirmation. 5 reports from different people in 24 h auto-suspend an account until an admin reviews. | `AUTO_BAN_REPORTS` env |
 | Paid pinned messages are called **Shoutouts** in the UI (original name). | UI copy |

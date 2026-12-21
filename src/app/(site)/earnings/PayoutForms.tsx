@@ -12,12 +12,35 @@ interface Kyc {
   ifsc: string | null;
 }
 
-export function PayoutForms({ kyc, availablePaise, minPaise, verifiedName }: { kyc: Kyc | null; availablePaise: number; minPaise: number; verifiedName: string | null }) {
+const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+type Sent = { amountPaise: number; status: "processed" | "processing" | "requested" };
+
+export function PayoutForms({
+  kyc,
+  availablePaise,
+  minPaise,
+  verifiedName,
+  instantMaxPaise,
+  feePercent,
+  siteName,
+}: {
+  kyc: Kyc | null;
+  availablePaise: number;
+  minPaise: number;
+  verifiedName: string | null;
+  instantMaxPaise: number;
+  feePercent: number;
+  siteName: string;
+}) {
   const [editing, setEditing] = useState(!kyc);
   const [f, setF] = useState({ method: (kyc?.method ?? "upi") as "upi" | "bank", vpa: kyc?.vpa ?? "", accountNumber: "", ifsc: kyc?.ifsc ?? "", mine: false });
   const [amount, setAmount] = useState(Math.floor(availablePaise / 100));
+  const [custom, setCustom] = useState(false);
+  const [sent, setSent] = useState<Sent | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const dest = kyc ? (kyc.method === "upi" ? kyc.vpa : `bank ••••${kyc.bank_last4}`) : "";
 
   async function saveKyc(e: React.FormEvent) {
     e.preventDefault();
@@ -38,13 +61,12 @@ export function PayoutForms({ kyc, availablePaise, minPaise, verifiedName }: { k
     }
   }
 
-  async function withdraw(e: React.FormEvent) {
-    e.preventDefault();
+  async function withdraw(body: { all: true } | { amountRupees: number }) {
     setBusy(true);
     setMsg(null);
     try {
-      await api("/api/payouts", { amountRupees: amount });
-      location.reload();
+      setSent((await api("/api/payouts", body)) as Sent);
+      setTimeout(() => location.reload(), 4000);
     } catch (e) {
       setMsg((e as Error).message);
     } finally {
@@ -106,18 +128,62 @@ export function PayoutForms({ kyc, availablePaise, minPaise, verifiedName }: { k
             <input type="checkbox" className="mt-1" checked={f.mine} onChange={(e) => setF({ ...f, mine: e.target.checked })} required />
             <span>This account is in my name.</span>
           </label>
-          <button className="btn-primary" disabled={busy}>Save payout details</button>
+          <button className="btn-primary" disabled={busy}>Save {f.method === "upi" ? "UPI ID" : "bank details"}</button>
         </form>
       )}
-      {kyc && !editing && (
-        <form onSubmit={withdraw} className="flex flex-wrap items-end gap-2">
-          <label className="block">
-            <span className="label">Amount (₹)</span>
-            <input className="input w-40" type="number" min={minPaise / 100} max={Math.floor(availablePaise / 100)} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
-          </label>
-          <button className="btn-primary" disabled={busy || availablePaise < minPaise}>Request payout</button>
-          {availablePaise < minPaise && <span className="text-xs text-muted">You can withdraw once you have ₹{minPaise / 100} available.</span>}
-        </form>
+      {kyc && !editing && sent && (
+        <div className="rounded-xl border border-aqua/40 bg-aqua/10 p-4 text-center" role="status">
+          <p className="text-3xl">{sent.status === "requested" ? "⏳" : "✓"}</p>
+          <p className="text-lg font-extrabold">
+            {sent.status === "processed" ? `${rupees(sent.amountPaise)} sent to ${dest}` : sent.status === "processing" ? `${rupees(sent.amountPaise)} is on its way to ${dest}` : `${rupees(sent.amountPaise)} is waiting for a quick check`}
+          </p>
+          <p className="text-sm text-muted">
+            {sent.status === "requested"
+              ? `Payouts over ${rupees(instantMaxPaise)} are checked by our team first, usually within a day.`
+              : "UPI payouts usually reach your bank within a minute."}
+          </p>
+        </div>
+      )}
+      {kyc && !editing && !sent && (
+        <div className="space-y-3">
+          {availablePaise >= minPaise ? (
+            <>
+              <button
+                className="btn-primary w-full py-4 text-lg"
+                disabled={busy}
+                onClick={() => withdraw({ all: true })}
+                data-testid="one-tap-withdraw"
+              >
+                {busy ? "Sending…" : `Withdraw ${rupees(availablePaise)} to ${dest}`}
+              </button>
+              <p className="text-center text-xs text-muted">
+                One tap, arrives in seconds by {kyc.method === "upi" ? "UPI" : "IMPS"}. {siteName}&apos;s {feePercent}% fee was already taken when fans spent their coins, so this whole amount is yours.
+              </p>
+            </>
+          ) : (
+            <p className="text-sm text-muted">
+              You can withdraw once you have {rupees(minPaise)} withdrawable. You have {rupees(availablePaise)} so far.
+            </p>
+          )}
+          {availablePaise >= minPaise && !custom && (
+            <button className="block w-full text-center text-xs text-muted underline" onClick={() => setCustom(true)}>Withdraw a smaller amount</button>
+          )}
+          {custom && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                withdraw({ amountRupees: amount });
+              }}
+              className="flex flex-wrap items-end gap-2"
+            >
+              <label className="block">
+                <span className="label">Amount (₹)</span>
+                <input className="input w-40" type="number" min={minPaise / 100} max={Math.floor(availablePaise / 100)} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+              </label>
+              <button className="btn-ghost" disabled={busy}>Withdraw</button>
+            </form>
+          )}
+        </div>
       )}
       {msg && <p className="text-sm text-yellow-300" role="alert">{msg}</p>}
     </section>

@@ -250,7 +250,8 @@ const held = await creator.req("/api/payouts", { body: { amountRupees: 500 } });
 assert.equal(held.status, 400, JSON.stringify(held.json));
 ok("KYC saved with PAN encrypted; earnings stay on hold and the ledger can't be edited");
 
-// Admin approves a payout once money is available (test credit via the ledger, then reject + failed send paths).
+// One tap sends matured earnings at once (mock payout provider). Limits, admin review, failures and the
+// RazorpayX webhook are covered in tests/e2e/payouts.mjs.
 await admin.signIn();
 await admin.req("/api/profile", { body: { handle: `ad_${run}`.slice(0, 24), displayName: "Admin", ageConfirmed: true } });
 await db.query("begin");
@@ -259,32 +260,10 @@ const earnAcct = (await db.query("select id from ledger_accounts where owner_id 
 const revAcct = (await db.query("select id from ledger_accounts where owner_id is null and kind = 'platform_revenue'")).rows[0].id;
 await db.query("insert into ledger_entries (txn_id, account_id, amount_paise, available_at) values ($1, $2, 60000, now() - interval '1 day'), ($1, $3, -60000, now())", [t.rows[0].id, earnAcct, revAcct]);
 await db.query("commit");
-const p1 = await creator.req("/api/payouts", { body: { amountRupees: 500 } });
+const p1 = await creator.req("/api/payouts", { body: { all: true } });
 assert.equal(p1.status, 200, JSON.stringify(p1.json));
-assert.equal((await creator.req("/api/payouts", { body: { amountRupees: 500 } })).status, 409);
-assert.equal((await viewer.req(`/api/admin/payouts/${p1.json.payoutId}`, { body: { action: "reject" } })).status, 403);
-assert.equal((await admin.req(`/api/admin/payouts/${p1.json.payoutId}`, { body: { action: "reject", reason: "test" } })).status, 200);
-const p2 = await creator.req("/api/payouts", { body: { amountRupees: 500 } });
-assert.equal(p2.status, 200);
-const approve = await admin.req(`/api/admin/payouts/${p2.json.payoutId}`, { body: { action: "approve" } });
-assert.equal(approve.status, 502, "expected RazorpayX call to fail with dummy keys");
-const p2row = await db.query("select status from payouts where id = $1", [p2.json.payoutId]);
-assert.equal(p2row.rows[0].status, "failed");
-const back = await db.query(
-  `select coalesce(sum(amount_paise) filter (where available_at <= now()), 0)::int as a from ledger_entries where account_id = $1`,
-  [earnAcct],
-);
-assert.equal(back.rows[0].a, 60000, "failed payout did not return the money");
-ok("payout request reserves money; admin-only reject/approve; failed send returns the money");
-
-// RazorpayX webhook marks a payout processed.
-const p3 = await creator.req("/api/payouts", { body: { amountRupees: 600 } });
-await db.query("update payouts set status = 'processing', razorpayx_payout_id = $2 where id = $1", [p3.json.payoutId, `pout_${run}`]);
-const raw = JSON.stringify({ event: "payout.processed", payload: { payout: { entity: { id: `pout_${run}` } } } });
-const sig = createHmac("sha256", process.env.RAZORPAYX_WEBHOOK_SECRET).update(raw).digest("hex");
-assert.equal((await creator.req("/api/webhooks/razorpayx", { raw, headers: { "Content-Type": "application/json", "x-razorpay-signature": sig } })).status, 200);
-assert.equal((await db.query("select status from payouts where id = $1", [p3.json.payoutId])).rows[0].status, "processed");
-ok("RazorpayX webhook marks the payout processed");
+assert.equal(p1.json.status, "processed");
+ok("one tap sends the creator's withdrawable earnings at once");
 
 // ---- Reports and SEO ----
 assert.equal((await viewer.req("/api/reports", { body: { targetUserId: creator.id, reason: "test report" } })).status, 200);

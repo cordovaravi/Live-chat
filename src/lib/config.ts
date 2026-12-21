@@ -1,9 +1,20 @@
 // Business rules. These are the MVP defaults; every one is meant to be easy to change.
 export const PAISE_PER_COIN = 100; // decided: 1 coin = ₹1
 export const CREATOR_SHARE_PERCENT = Number(process.env.CREATOR_SHARE_PERCENT ?? 70); // default 70/30, not final
-export const EARNINGS_HOLD_DAYS = Number(process.env.EARNINGS_HOLD_DAYS ?? 7);
-export const MIN_PAYOUT_PAISE = Number(process.env.MIN_PAYOUT_RUPEES ?? 500) * 100;
-export const MANUAL_APPROVAL_ABOVE_PAISE = Number(process.env.MANUAL_APPROVAL_ABOVE_RUPEES ?? 0) * 100; // 0 = approve every payout by hand
+export const EARNINGS_HOLD_DAYS = Number(process.env.EARNINGS_HOLD_DAYS ?? 2); // about when Razorpay settles the buyer's payment to us
+export const MIN_PAYOUT_PAISE = Number(process.env.MIN_PAYOUT_RUPEES ?? 100) * 100; // low enough that a ₹500 tip (₹350 share) can be withdrawn
+
+/**
+ * One-tap withdrawals. A verified creator's payout is sent straight away (no admin step) when it is at most
+ * INSTANT_PAYOUT_MAX_RUPEES and their instant payouts in the last 24 hours stay within INSTANT_PAYOUT_DAILY_MAX_RUPEES.
+ * Anything bigger waits for an admin on /admin. Set INSTANT_PAYOUT_MAX_RUPEES=0 to approve every payout by hand.
+ */
+export const INSTANT_PAYOUT = {
+  maxPaise: Number(process.env.INSTANT_PAYOUT_MAX_RUPEES ?? 25_000) * 100,
+  dailyMaxPaise: Number(process.env.INSTANT_PAYOUT_DAILY_MAX_RUPEES ?? 50_000) * 100,
+};
+/** "razorpayx" sends real (test or live) payouts; "mock" pretends, for development and tests. */
+export const PAYOUT_PROVIDER = (process.env.PAYOUT_PROVIDER ?? "mock") as "mock" | "razorpayx";
 
 export const PRIVATE_SHOW = {
   maxSeats: 8,
