@@ -12,10 +12,10 @@ export const dynamic = "force-dynamic";
 const KIND_LABEL: Record<string, string> = {
   coin_purchase: "Bought coins",
   gift: "Gift",
-  superchat: "Shoutout",
-  tip_menu: "Tip menu",
-  private_show_minute: "Private session (minute)",
-  private_show_seat: "Private session (seat)",
+  superchat: "Spotlight",
+  tip_menu: "Request",
+  private_show_minute: "1:1 session (minute)",
+  private_show_seat: "1:1 session (seat)",
 };
 
 export default async function WalletPage() {

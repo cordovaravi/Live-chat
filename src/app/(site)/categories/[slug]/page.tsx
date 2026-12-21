@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!g) return {};
   return {
     title: `${g.name}: live now`,
-    description: `${g.name} live on ${SITE.name}. Low-delay classes and streams from Indian teachers and creators, with live chat and private sessions.`,
+    description: `${g.name} live on ${SITE.name}. Low-delay classes and streams from Indian teachers and creators, with live chat and 1:1 sessions.`,
     alternates: { canonical: `/categories/${g.slug}` },
   };
 }

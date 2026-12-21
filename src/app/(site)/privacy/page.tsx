@@ -9,7 +9,7 @@ export default function PrivacyPage() {
       <h1 className="text-2xl font-extrabold">Privacy</h1>
       <p className="rounded-lg bg-yellow-500/15 px-3 py-2 text-yellow-200">Draft for the MVP. Review before launch.</p>
       <ul className="list-disc space-y-2 pl-5">
-        <li>Chat messages and private sessions are never stored or recorded. They exist only while a stream is live.</li>
+        <li>Chat messages and 1:1 sessions are never stored or recorded. They exist only while a stream is live.</li>
         <li>We keep records of payments, gifts and payouts because the law and our accounts require it.</li>
         <li>A message you report is saved with the report so our team can review it.</li>
         <li>Creator PAN and bank account numbers are encrypted and used only for payouts and tax.</li>
