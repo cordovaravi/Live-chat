@@ -5,9 +5,9 @@ import { useState } from "react";
 import { api } from "./events";
 
 const GIFTS = [
-  { code: "gg", name: "GG", emoji: "🎮", coins: 10 },
-  { code: "fire", name: "On Fire", emoji: "🔥", coins: 50 },
-  { code: "trophy", name: "Trophy", emoji: "🏆", coins: 200 },
+  { code: "gg", name: "Thank you", emoji: "🙏", coins: 10 },
+  { code: "fire", name: "Great point", emoji: "💡", coins: 50 },
+  { code: "trophy", name: "Gold star", emoji: "🌟", coins: 200 },
   { code: "rocket", name: "Rocket", emoji: "🚀", coins: 1000 },
   { code: "crown", name: "Crown", emoji: "👑", coins: 5000 },
 ];
@@ -85,9 +85,9 @@ export function SupportSheet({
           >
             <div className="mb-3 flex items-center justify-between">
               <div role="tablist" className="flex gap-1">
-                {tipMenu.length > 0 && tabBtn("menu", "Tip menu")}
+                {tipMenu.length > 0 && tabBtn("menu", "Requests")}
                 {tabBtn("gifts", "Gifts")}
-                {tabBtn("shoutout", "Shoutout")}
+                {tabBtn("shoutout", "Spotlight")}
               </div>
               <Link href="/wallet" className="text-sm font-semibold">🪙 {balance.toLocaleString("en-IN")} · Buy</Link>
             </div>
@@ -125,7 +125,7 @@ export function SupportSheet({
                   if (await spend({ kind: "superchat", coins: shout.coins, message: shout.text })) setShout({ ...shout, text: "" });
                 }}
               >
-                <p className="text-xs text-muted">A highlighted message pinned above chat. Bigger shoutouts stay pinned longer.</p>
+                <p className="text-xs text-muted">A highlighted message pinned above chat. Bigger spotlights stay pinned longer.</p>
                 <div className="flex gap-2">
                   {[20, 100, 500, 2000].map((c) => (
                     <button type="button" key={c} onClick={() => setShout({ ...shout, coins: c })} className={`btn-ghost flex-1 ${shout.coins === c ? "border-ember" : ""}`}>
@@ -137,7 +137,7 @@ export function SupportSheet({
                   <span className="label">Message</span>
                   <input className="input" maxLength={200} required value={shout.text} onChange={(e) => setShout({ ...shout, text: e.target.value })} />
                 </label>
-                <button className="btn-primary w-full" disabled={busy || !shout.text.trim()}>Send shoutout for 🪙 {shout.coins}</button>
+                <button className="btn-primary w-full" disabled={busy || !shout.text.trim()}>Send spotlight for 🪙 {shout.coins}</button>
               </form>
             )}
 

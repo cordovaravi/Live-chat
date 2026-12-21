@@ -27,7 +27,7 @@ export function StreamCard({ s }: { s: LiveCard }) {
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold group-hover:text-ember">{s.title}</p>
           <p className="truncate text-xs text-muted">
-            {s.display_name} · {s.game_name ?? "Just chatting"} · {s.language.toUpperCase()}
+            {s.display_name} · {s.game_name ?? "General"} · {s.language.toUpperCase()}
           </p>
         </div>
       </div>

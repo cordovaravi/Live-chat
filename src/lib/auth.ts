@@ -4,6 +4,7 @@ import { emailOTP } from "better-auth/plugins/email-otp";
 import { nextCookies } from "better-auth/next-js";
 import { pool } from "./db";
 import { sendMail } from "./mail";
+import { SITE } from "./config";
 
 const social: Record<string, { clientId: string; clientSecret: string }> = {};
 if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
@@ -16,7 +17,7 @@ if (process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET) {
 export const enabledSocialProviders = Object.keys(social) as ("google" | "discord")[];
 
 export const auth = betterAuth({
-  appName: "LiveChat",
+  appName: SITE.name,
   baseURL: process.env.NEXT_PUBLIC_SITE_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   database: pool,
@@ -32,7 +33,7 @@ export const auth = betterAuth({
       otpLength: 6,
       expiresIn: 600,
       async sendVerificationOTP({ email, otp }) {
-        await sendMail(email, `Your LiveChat code: ${otp}`, `Your LiveChat sign-in code is ${otp}. It expires in 10 minutes.\n\nIf you did not ask for it, ignore this email.`);
+        await sendMail(email, `Your ${SITE.name} code: ${otp}`, `Your ${SITE.name} sign-in code is ${otp}. It expires in 10 minutes.\n\nIf you did not ask for it, ignore this email.`);
       },
     }),
     nextCookies(),

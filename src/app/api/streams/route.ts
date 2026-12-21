@@ -4,6 +4,8 @@ import { q1 } from "@/lib/db";
 import { mintToken, publicRoomName, roomService } from "@/lib/livekit";
 import { requireMember, HttpError } from "@/lib/session";
 import { env } from "@/lib/env";
+import { KYC } from "@/lib/config";
+import { isVerified } from "@/lib/kyc/store";
 
 const Body = z.object({
   title: z.string().trim().min(1, "Add a title").max(120),
@@ -29,6 +31,8 @@ export const GET = handler(async () => {
 export const POST = handler(async (req: Request) => {
   const v = await requireMember();
   if (!v.profile.is_creator) throw new HttpError(403, "Turn on creator mode in your profile first");
+  if (KYC.requiredToStream && !(await isVerified(v.userId)))
+    throw new HttpError(403, "Verify your identity before going live: /studio/verify");
   const b = Body.parse(await req.json());
   const room = publicRoomName(v.userId);
   let stream;

@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   compress: true,
   images: { formats: ["image/avif", "image/webp"] },
   serverExternalPackages: ["pg", "livekit-server-sdk"],
+  async redirects() {
+    // Old gaming-era URLs.
+    return [
+      { source: "/games", destination: "/categories", permanent: true },
+      { source: "/games/:slug", destination: "/categories/:slug", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

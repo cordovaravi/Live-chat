@@ -1,6 +1,7 @@
 import "server-only";
 import { env } from "./env";
 import { hmacHex, safeEqualHex } from "./crypto";
+import { SITE } from "./config";
 
 const API = "https://api.razorpay.com/v1";
 
@@ -81,7 +82,7 @@ export function createPayout(p: { fundAccountId: string; amountPaise: number; me
       purpose: "payout",
       queue_if_low_balance: true,
       reference_id: p.payoutId.slice(0, 40),
-      narration: "LiveChat creator payout",
+      narration: `${SITE.name} creator payout`.slice(0, 30),
     }),
   });
 }

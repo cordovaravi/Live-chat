@@ -4,10 +4,10 @@ import { SITE } from "@/lib/config";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: "LiveChat: live gaming streams", template: "%s · LiveChat" },
+  title: { default: `${SITE.name}: ${SITE.tagline.toLowerCase()}`, template: `%s · ${SITE.name}` },
   description: SITE.description,
-  applicationName: "LiveChat",
-  openGraph: { type: "website", siteName: "LiveChat", locale: "en_IN" },
+  applicationName: SITE.name,
+  openGraph: { type: "website", siteName: SITE.name, locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
 };

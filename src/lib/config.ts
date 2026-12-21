@@ -1,9 +1,20 @@
 // Business rules. These are the MVP defaults; every one is meant to be easy to change.
 export const PAISE_PER_COIN = 100; // decided: 1 coin = ₹1
 export const CREATOR_SHARE_PERCENT = Number(process.env.CREATOR_SHARE_PERCENT ?? 70); // default 70/30, not final
-export const EARNINGS_HOLD_DAYS = Number(process.env.EARNINGS_HOLD_DAYS ?? 7);
-export const MIN_PAYOUT_PAISE = Number(process.env.MIN_PAYOUT_RUPEES ?? 500) * 100;
-export const MANUAL_APPROVAL_ABOVE_PAISE = Number(process.env.MANUAL_APPROVAL_ABOVE_RUPEES ?? 0) * 100; // 0 = approve every payout by hand
+export const EARNINGS_HOLD_DAYS = Number(process.env.EARNINGS_HOLD_DAYS ?? 2); // about when Razorpay settles the buyer's payment to us
+export const MIN_PAYOUT_PAISE = Number(process.env.MIN_PAYOUT_RUPEES ?? 100) * 100; // low enough that a ₹500 tip (₹350 share) can be withdrawn
+
+/**
+ * One-tap withdrawals. A verified creator's payout is sent straight away (no admin step) when it is at most
+ * INSTANT_PAYOUT_MAX_RUPEES and their instant payouts in the last 24 hours stay within INSTANT_PAYOUT_DAILY_MAX_RUPEES.
+ * Anything bigger waits for an admin on /admin. Set INSTANT_PAYOUT_MAX_RUPEES=0 to approve every payout by hand.
+ */
+export const INSTANT_PAYOUT = {
+  maxPaise: Number(process.env.INSTANT_PAYOUT_MAX_RUPEES ?? 25_000) * 100,
+  dailyMaxPaise: Number(process.env.INSTANT_PAYOUT_DAILY_MAX_RUPEES ?? 50_000) * 100,
+};
+/** "razorpayx" sends real (test or live) payouts; "mock" pretends, for development and tests. */
+export const PAYOUT_PROVIDER = (process.env.PAYOUT_PROVIDER ?? "mock") as "mock" | "razorpayx";
 
 export const PRIVATE_SHOW = {
   maxSeats: 8,
@@ -20,9 +31,9 @@ export const COIN_PACKS = [
 ] as const;
 
 export const GIFTS = [
-  { code: "gg", name: "GG", emoji: "🎮", coins: 10 },
-  { code: "fire", name: "On Fire", emoji: "🔥", coins: 50 },
-  { code: "trophy", name: "Trophy", emoji: "🏆", coins: 200 },
+  { code: "gg", name: "Thank you", emoji: "🙏", coins: 10 },
+  { code: "fire", name: "Great point", emoji: "💡", coins: 50 },
+  { code: "trophy", name: "Gold star", emoji: "🌟", coins: 200 },
   { code: "rocket", name: "Rocket", emoji: "🚀", coins: 1000 },
   { code: "crown", name: "Crown", emoji: "👑", coins: 5000 },
 ] as const;
@@ -51,10 +62,12 @@ export const LANGUAGES = [
 ] as const;
 
 export const SITE = {
-  name: "LiveChat",
+  // Brand and domain come from env so the domain can be connected later without code changes.
+  name: process.env.NEXT_PUBLIC_SITE_NAME ?? "City Evening",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   description:
-    "Watch gaming creators live with about one second of delay, chat during the stream, send gifts and join private shows. Made for India, light on data.",
+    "Live classes, workshops and creator streams with about one second of delay. Ask questions in chat, support creators with gifts, and book a 1:1 session during the stream. Made for India, light on data.",
+  tagline: "Live classes and creator streams",
 };
 
 export function superchatTier(coins: number) {
@@ -71,12 +84,12 @@ export function splitPaise(totalPaise: number, creatorPercent = CREATOR_SHARE_PE
 
 // Supporter levels, from lifetime coins spent. Shown as a badge next to the name in chat.
 export const LEVELS = [
-  { level: 1, min: 0, name: "Rookie", color: "#94a3b8" },
+  { level: 1, min: 0, name: "Newcomer", color: "#94a3b8" },
   { level: 2, min: 100, name: "Regular", color: "#38bdf8" },
   { level: 3, min: 1_000, name: "Supporter", color: "#34d399" },
-  { level: 4, min: 5_000, name: "Champion", color: "#facc15" },
+  { level: 4, min: 5_000, name: "Patron", color: "#facc15" },
   { level: 5, min: 25_000, name: "Legend", color: "#f472b6" },
-  { level: 6, min: 100_000, name: "Mythic", color: "#a78bfa" },
+  { level: 6, min: 100_000, name: "Benefactor", color: "#a78bfa" },
 ] as const;
 
 export function levelFor(spentCoins: number) {
@@ -86,3 +99,15 @@ export function levelFor(spentCoins: number) {
 }
 
 export const TIP_MENU_MAX_ITEMS = 12;
+
+// Creator identity verification (PAN + Aadhaar). See docs/KYC.md.
+export const KYC = {
+  requiredToStream: (process.env.KYC_REQUIRED_TO_STREAM ?? "true") !== "false",
+  docRetentionDays: Number(process.env.KYC_DOC_RETENTION_DAYS ?? 90),
+  consentVersion: "2026-12-21",
+  panChecksPerDay: 5,
+  otpSendsPerDay: 5,
+  otpResendSeconds: 60,
+  otpValidSeconds: 10 * 60,
+  otpAttemptsPerCode: 5,
+} as const;

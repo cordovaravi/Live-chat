@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { api } from "@/components/live/events";
+import { SITE } from "@/lib/config";
 
 interface Pack {
   id: string;
@@ -44,7 +45,7 @@ export function BuyCoins({ packs, testMode }: { packs: Pack[]; testMode: boolean
         order_id: order.orderId,
         amount: order.amount,
         currency: "INR",
-        name: "LiveChat",
+        name: SITE.name,
         description: `${order.coins} coins`,
         prefill: order.prefill,
         theme: { color: "#ff6b3d" },

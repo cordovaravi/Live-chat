@@ -15,7 +15,7 @@ export const POST = handler(async (req: Request, ctx: Ctx) => {
     "select room_name from private_shows where id = $1 and creator_id = $2 and status = 'open'",
     [id, v.userId],
   );
-  if (!show) throw new HttpError(404, "Private show not found");
+  if (!show) throw new HttpError(404, "1:1 session not found");
   await q1("update private_show_seats set status = 'removed', left_at = now() where show_id = $1 and user_id = $2 and status = 'active'", [id, userId]);
   await roomService().removeParticipant(show.room_name, userId).catch(() => {});
   return { removed: true };

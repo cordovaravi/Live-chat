@@ -14,7 +14,7 @@ const Body = z.object({
   maxSeats: z.number().int().min(1).max(PRIVATE_SHOW.maxSeats),
 });
 
-/** Creator opens a private show during a live stream. */
+/** Creator opens a private session during a live stream. */
 export const POST = handler(async (req: Request) => {
   const v = await requireMember();
   const b = Body.parse(await req.json());
@@ -22,7 +22,7 @@ export const POST = handler(async (req: Request) => {
     "select id, room_name from streams where id = $1 and creator_id = $2 and status = 'live'",
     [b.streamId, v.userId],
   );
-  if (!s) throw new HttpError(404, "Go live first: private shows only run during a live stream");
+  if (!s) throw new HttpError(404, "Go live first: 1:1 sessions only run during a live stream");
   const id = crypto.randomUUID();
   const room = privateRoomName(id);
   try {
@@ -32,7 +32,7 @@ export const POST = handler(async (req: Request) => {
       [id, s.id, v.userId, room, b.mode, b.pricing, b.priceCoins, b.maxSeats],
     );
   } catch (e) {
-    if ((e as { code?: string }).code === "23505") throw new HttpError(409, "A private show is already open");
+    if ((e as { code?: string }).code === "23505") throw new HttpError(409, "A 1:1 session is already open");
     throw e;
   }
   await roomService()

@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const live = await liveStreamFor(c.user_id);
   const title = live ? `${c.display_name} is live: ${live.title}` : `${c.display_name} (@${c.handle})`;
   const description = live
-    ? `Watch ${c.display_name} play ${live.game_name ?? "live"} on LiveChat. Low-delay stream with live chat.`
-    : c.bio || `${c.display_name} streams ${c.main_game_name ?? "games"} on LiveChat. Follow to get notified when they go live.`;
+    ? `Watch ${c.display_name} live${live.game_name ? ` in ${live.game_name}` : ""} on ${SITE.name}. Low-delay stream with live chat.`
+    : c.bio || `${c.display_name} goes live${c.main_game_name ? ` in ${c.main_game_name}` : ""} on ${SITE.name}. Follow to get notified when they go live.`;
   return {
     title,
     description,
@@ -75,7 +75,7 @@ export default async function ChannelPage({ params }: Props) {
               <h1 className="truncate text-lg font-bold">{live.title}</h1>
               <p className="truncate text-sm text-muted">
                 <Link href={`/c/${c.handle}`} className="font-semibold text-text">{c.display_name}</Link> ·{" "}
-                {live.game_slug ? <Link href={`/games/${live.game_slug}`} className="hover:underline">{live.game_name}</Link> : "Just chatting"} ·{" "}
+                {live.game_slug ? <Link href={`/categories/${live.game_slug}`} className="hover:underline">{live.game_name}</Link> : "General"} ·{" "}
                 {live.viewer_count.toLocaleString("en-IN")} watching · live for {since(live.started_at)}
               </p>
             </div>
@@ -111,7 +111,7 @@ export default async function ChannelPage({ params }: Props) {
               <div className="min-w-0 flex-1">
                 <h1 className="text-2xl font-extrabold">{c.display_name}</h1>
                 <p className="text-sm text-muted">
-                  @{c.handle} · {c.followers.toLocaleString("en-IN")} followers {c.main_game_name && `· plays ${c.main_game_name}`}
+                  @{c.handle} · {c.followers.toLocaleString("en-IN")} followers {c.main_game_name && `· ${c.main_game_name}`}
                 </p>
               </div>
               <FollowButton creatorId={c.user_id} initial={following} signedIn={!!me} />
@@ -131,7 +131,7 @@ export default async function ChannelPage({ params }: Props) {
                 <ul className="divide-y divide-line rounded-xl border border-line">
                   {past.map((p) => (
                     <li key={p.id} className="flex justify-between gap-3 px-4 py-2 text-sm">
-                      <span className="truncate">{p.title} <span className="text-muted">· {p.game_name ?? "Just chatting"}</span></span>
+                      <span className="truncate">{p.title} <span className="text-muted">· {p.game_name ?? "General"}</span></span>
                       <span className="shrink-0 text-muted">{new Date(p.started_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · peak {p.peak_viewers}</span>
                     </li>
                   ))}
@@ -142,7 +142,7 @@ export default async function ChannelPage({ params }: Props) {
           <aside className="space-y-4">
             {tipMenu.length > 0 && (
               <section className="card p-4">
-                <h2 className="mb-2 font-bold">Tip menu</h2>
+                <h2 className="mb-2 font-bold">Requests</h2>
                 <ul className="space-y-1 text-sm">
                   {tipMenu.map((t) => (
                     <li key={t.id} className="flex justify-between"><span>{t.label}</span><span className="font-semibold">🪙 {t.coins}</span></li>
@@ -177,7 +177,7 @@ export default async function ChannelPage({ params }: Props) {
                   {
                     "@type": "VideoObject",
                     name: live.title,
-                    description: `${c.display_name} streaming ${live.game_name ?? "live"} on LiveChat`,
+                    description: `${c.display_name} live${live.game_name ? ` in ${live.game_name}` : ""} on ${SITE.name}`,
                     thumbnailUrl: `${SITE.url}/og/${c.handle}`,
                     uploadDate: live.started_at,
                     embedUrl: url,
@@ -188,7 +188,7 @@ export default async function ChannelPage({ params }: Props) {
             {
               "@type": "BreadcrumbList",
               itemListElement: [
-                { "@type": "ListItem", position: 1, name: "LiveChat", item: SITE.url },
+                { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
                 { "@type": "ListItem", position: 2, name: c.display_name, item: url },
               ],
             },

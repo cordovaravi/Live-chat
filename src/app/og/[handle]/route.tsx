@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { channelByHandle, liveStreamFor } from "@/lib/queries";
+import { SITE } from "@/lib/config";
 
 const size = { width: 1200, height: 630 };
 
@@ -17,7 +18,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ handle:
           {live && <span style={{ marginLeft: 24, background: "#ef4444", color: "#fff", padding: "4px 14px", borderRadius: 8, fontSize: 28 }}>LIVE</span>}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.1 }}>{live?.title ?? c?.display_name ?? "LiveChat"}</div>
+          <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.1 }}>{live?.title ?? c?.display_name ?? SITE.name}</div>
           <div style={{ display: "flex", fontSize: 34, color: "#8b93b0" }}>
             {[c ? `@${c.handle}` : "", live?.game_name ?? c?.main_game_name ?? ""].filter(Boolean).join(" · ")}
           </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "@/components/live/events";
+import { SITE } from "@/lib/config";
 
 interface Values {
   handle: string;
@@ -77,7 +78,7 @@ export function ProfileForm({
         <input className="input" required maxLength={40} value={v.displayName} onChange={(e) => setV({ ...v, displayName: e.target.value })} />
       </label>
       <label className="block">
-        <span className="label">Main game</span>
+        <span className="label">What you teach or stream</span>
         <select className="input" value={v.mainGame ?? ""} onChange={(e) => setV({ ...v, mainGame: e.target.value || null })}>
           <option value="">Pick one (optional)</option>
           {games.map((g) => (
@@ -96,8 +97,8 @@ export function ProfileForm({
         <span>I want to stream (creator mode). You can turn this on later too.</span>
       </label>
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" className="mt-1" checked={v.ageConfirmed} disabled={initial.ageConfirmed} onChange={(e) => setV({ ...v, ageConfirmed: e.target.checked })} />
-        <span>I am 18 or older (needed for voice and video private shows).</span>
+        <input type="checkbox" className="mt-1" required checked={v.ageConfirmed} disabled={initial.ageConfirmed} onChange={(e) => setV({ ...v, ageConfirmed: e.target.checked })} />
+        <span>I am 18 or older. {SITE.name} is for adults only.</span>
       </label>
       <button className="btn-primary w-full py-3" disabled={busy || (mode === "create" && handleState?.ok === false)}>
         {busy ? "Saving…" : mode === "create" ? "Continue" : "Save"}
