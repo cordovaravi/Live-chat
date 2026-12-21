@@ -12,8 +12,8 @@ async function ownShow(id: string, userId: string) {
     "select id, room_name, creator_id from private_shows where id = $1 and status = 'open'",
     [id],
   );
-  if (!show) throw new HttpError(404, "Private session is closed");
-  if (show.creator_id !== userId) throw new HttpError(403, "Not your private session");
+  if (!show) throw new HttpError(404, "1:1 session is closed");
+  if (show.creator_id !== userId) throw new HttpError(403, "Not your 1:1 session");
   return show;
 }
 

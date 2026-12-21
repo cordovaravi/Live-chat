@@ -35,7 +35,7 @@ export const POST = handler(async (req: Request) => {
          and ($3 or exists (select 1 from private_show_seats x where x.show_id = ps.id and x.user_id = $4 and x.status = 'active'))`,
       [b.showId, s.id, isCreator, v.userId],
     );
-    if (!show) throw new HttpError(403, "You are not in this private session");
+    if (!show) throw new HttpError(403, "You are not in this 1:1 session");
     room = show.room_name;
   }
 

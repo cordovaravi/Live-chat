@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { handler } from "@/lib/api";
-import { approvePayout, failPayout } from "@/lib/payouts";
+import { failPayout, sendPayout } from "@/lib/payouts";
 import { requireAdmin, HttpError } from "@/lib/session";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -15,7 +15,7 @@ export const POST = handler(async (req: Request, ctx: Ctx) => {
     return { status: "rejected" };
   }
   try {
-    const out = await approvePayout(id, admin.userId);
+    const out = await sendPayout(id, admin.userId);
     return { status: out.status };
   } catch (e) {
     throw new HttpError(502, (e as Error).message);

@@ -32,3 +32,22 @@ export function safeEqualHex(a: string, b: string) {
   const y = Buffer.from(b, "utf8");
   return x.length === y.length && timingSafeEqual(x, y);
 }
+
+/** AES-256-GCM for uploaded KYC documents: 12-byte IV, 16-byte tag, then the ciphertext. */
+export function encryptBytes(plain: Buffer) {
+  const iv = randomBytes(12);
+  const c = createCipheriv("aes-256-gcm", key(), iv);
+  const body = Buffer.concat([c.update(plain), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), body]);
+}
+
+export function decryptBytes(blob: Buffer) {
+  const d = createDecipheriv("aes-256-gcm", key(), blob.subarray(0, 12));
+  d.setAuthTag(blob.subarray(12, 28));
+  return Buffer.concat([d.update(blob.subarray(28)), d.final()]);
+}
+
+/** Keyed hash for spotting the same PAN on two accounts without storing it in the clear twice. */
+export function lookupHash(kind: string, value: string) {
+  return hmacHex(`${env.encryptionKey}:lookup:${kind}`, value);
+}

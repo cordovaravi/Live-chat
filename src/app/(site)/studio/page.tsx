@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { SITE } from "@/lib/config";
+import { KYC, SITE } from "@/lib/config";
+import { verificationStatus } from "@/lib/kyc/store";
 import { q, q1 } from "@/lib/db";
 import { games, liveStreamFor, openShowForStream } from "@/lib/queries";
 import { getViewer } from "@/lib/session";
@@ -14,6 +15,7 @@ export default async function StudioPage() {
   if (!v) redirect("/signin?next=/studio");
   if (!v.profile) redirect("/onboarding?next=/studio");
   if (!v.profile.is_creator) redirect("/account?creator=1");
+  if (KYC.requiredToStream && (await verificationStatus(v.userId)) !== "approved") redirect("/studio/verify");
   const live = await liveStreamFor(v.userId);
   const [gameList, ingress, tipMenu, show, goal] = await Promise.all([
     games(),
