@@ -12,7 +12,7 @@ const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
 export default async function AdminPage() {
   const v = await getViewer();
   if (v?.profile?.role !== "admin") redirect("/");
-  const [stats, payouts, reports] = await Promise.all([
+  const [stats, payouts, reports, verifications] = await Promise.all([
     q1<{ live: number; viewers: number; sales_today: number; revenue_today: number; users: number }>(
       `select (select count(*)::int from streams where status = 'live') as live,
               (select coalesce(sum(viewer_count), 0)::int from streams where status = 'live') as viewers,
@@ -32,6 +32,10 @@ export default async function AdminPage() {
        from reports r join profiles t on t.user_id = r.target_user_id join profiles rp on rp.user_id = r.reporter_id
        where r.status = 'open' order by r.created_at limit 50`,
     ),
+    q<{ user_id: string; handle: string; decision_note: string | null; submitted_at: string; id_route: string | null }>(
+      `select cv.user_id, p.handle, cv.decision_note, cv.submitted_at, cv.id_route from creator_verifications cv
+       join profiles p on p.user_id = cv.user_id where cv.status = 'pending_review' order by cv.submitted_at limit 50`,
+    ),
   ]);
   return (
     <div className="space-y-6">
@@ -50,6 +54,24 @@ export default async function AdminPage() {
           </div>
         ))}
       </div>
+      <section>
+        <h2 className="mb-2 font-bold">Creator verifications to review</h2>
+        {verifications.length === 0 ? (
+          <p className="text-sm text-muted">Nothing to review. Creators whose checks all pass are approved automatically.</p>
+        ) : (
+          <ul className="divide-y divide-line rounded-xl border border-line text-sm">
+            {verifications.map((r) => (
+              <li key={r.user_id} className="flex flex-wrap items-center gap-3 px-4 py-2">
+                <span className="flex-1">
+                  @{r.handle} · {r.id_route === "alternate_id" ? "other ID" : "Aadhaar"} · {new Date(r.submitted_at).toLocaleString("en-IN")}
+                  {r.decision_note && <span className="text-yellow-300"> · {r.decision_note}</span>}
+                </span>
+                <a className="btn-ghost px-3 py-1" href={`/admin/verifications/${encodeURIComponent(r.user_id)}`}>Review</a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section>
         <h2 className="mb-2 font-bold">Payouts waiting</h2>
         {payouts.length === 0 ? (

@@ -44,7 +44,14 @@
   (cards use game-coloured tiles; thumbnails need LiveKit Egress).
 - Chat rate limits live in app memory. Fine for one app server; move to Redis when running several.
 
+- **Creator identity verification** (docs/KYC.md): defaults chosen without a final decision. Verification is required
+  before going live (`KYC_REQUIRED_TO_STREAM=true`) and always before withdrawing. Auto-approve only when every check
+  passes; under-18 by verified DOB is the only automatic rejection. Aadhaar is optional (other ID → manual review).
+  Documents deleted 90 days after the decision. Provider: Cashfree Verification Suite behind an adapter (mock by default).
+
 ## Before real money
+- Cashfree (or another provider) KYC keys; test the PAN and Aadhaar OTP calls in their sandbox; legal review of the
+  Aadhaar offline-verification rules and DPDP consent text.
 - Business KYC with Razorpay and RazorpayX, live keys, webhook secrets.
 - Have a CA confirm GST on coin sales and TDS on payouts; have the Terms and Privacy drafts reviewed.
 - TURN over TLS on 443 for strict mobile networks (needs a certificate for the LiveKit domain).

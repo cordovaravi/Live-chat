@@ -12,9 +12,9 @@ interface Kyc {
   ifsc: string | null;
 }
 
-export function PayoutForms({ kyc, availablePaise, minPaise }: { kyc: Kyc | null; availablePaise: number; minPaise: number }) {
+export function PayoutForms({ kyc, availablePaise, minPaise, verifiedName }: { kyc: Kyc | null; availablePaise: number; minPaise: number; verifiedName: string | null }) {
   const [editing, setEditing] = useState(!kyc);
-  const [f, setF] = useState({ legalName: kyc?.legal_name ?? "", pan: "", method: (kyc?.method ?? "upi") as "upi" | "bank", vpa: kyc?.vpa ?? "", accountNumber: "", ifsc: kyc?.ifsc ?? "", ageConfirmed: false });
+  const [f, setF] = useState({ method: (kyc?.method ?? "upi") as "upi" | "bank", vpa: kyc?.vpa ?? "", accountNumber: "", ifsc: kyc?.ifsc ?? "", mine: false });
   const [amount, setAmount] = useState(Math.floor(availablePaise / 100));
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -25,13 +25,10 @@ export function PayoutForms({ kyc, availablePaise, minPaise }: { kyc: Kyc | null
     setMsg(null);
     try {
       await api("/api/kyc", {
-        legalName: f.legalName,
-        pan: f.pan,
         method: f.method,
         vpa: f.method === "upi" ? f.vpa : undefined,
         accountNumber: f.method === "bank" ? f.accountNumber : undefined,
         ifsc: f.method === "bank" ? f.ifsc : undefined,
-        ageConfirmed: f.ageConfirmed,
       });
       location.reload();
     } catch (e) {
@@ -55,6 +52,15 @@ export function PayoutForms({ kyc, availablePaise, minPaise }: { kyc: Kyc | null
     }
   }
 
+  if (!verifiedName)
+    return (
+      <section className="card space-y-3 p-5">
+        <h2 className="font-bold">Withdraw</h2>
+        <p className="text-sm text-muted">Verify your identity (PAN and Aadhaar) once before your first withdrawal. It takes about two minutes.</p>
+        <a href="/studio/verify" className="btn-primary">Verify my identity</a>
+      </section>
+    );
+
   return (
     <section className="card space-y-4 p-5">
       <h2 className="font-bold">Withdraw</h2>
@@ -67,17 +73,9 @@ export function PayoutForms({ kyc, availablePaise, minPaise }: { kyc: Kyc | null
         </div>
       ) : (
         <form onSubmit={saveKyc} className="space-y-3">
-          <p className="text-xs text-muted">Needed once, only when you first withdraw. Your PAN and account number are encrypted.</p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block">
-              <span className="label">Name as on PAN</span>
-              <input className="input" required value={f.legalName} onChange={(e) => setF({ ...f, legalName: e.target.value })} />
-            </label>
-            <label className="block">
-              <span className="label">PAN</span>
-              <input className="input uppercase" required maxLength={10} value={f.pan} onChange={(e) => setF({ ...f, pan: e.target.value.toUpperCase() })} placeholder="ABCDE1234F" />
-            </label>
-          </div>
+          <p className="text-xs text-muted">
+            Payouts go to <b className="text-text">{verifiedName}</b>, the name on your verified PAN. The account must be in this name. Account numbers are encrypted.
+          </p>
           <fieldset className="flex gap-2">
             <legend className="label">Pay me by</legend>
             {(["upi", "bank"] as const).map((m) => (
@@ -105,8 +103,8 @@ export function PayoutForms({ kyc, availablePaise, minPaise }: { kyc: Kyc | null
             </div>
           )}
           <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-1" checked={f.ageConfirmed} onChange={(e) => setF({ ...f, ageConfirmed: e.target.checked })} required />
-            <span>I am 18 or older and these details are mine.</span>
+            <input type="checkbox" className="mt-1" checked={f.mine} onChange={(e) => setF({ ...f, mine: e.target.checked })} required />
+            <span>This account is in my name.</span>
           </label>
           <button className="btn-primary" disabled={busy}>Save payout details</button>
         </form>

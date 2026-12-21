@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:migrate": "node scripts/migrate.mjs",
     "worker": "node scripts/worker.mjs",
-    "test:e2e": "node tests/e2e/smoke.mjs"
+    "test:e2e": "node tests/e2e/smoke.mjs",
+    "test:e2e:kyc": "node tests/e2e/kyc.mjs"
   },
   "engines": {
     "node": ">=22"

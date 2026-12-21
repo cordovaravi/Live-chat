@@ -5,6 +5,7 @@ import { roomService } from "@/lib/livekit";
 import { billPrivateShows } from "@/lib/private-shows";
 import { safeEqualHex } from "@/lib/crypto";
 import { endStream } from "@/lib/streams";
+import { purgeExpiredDocuments } from "@/lib/kyc/store";
 
 const STALE_AFTER_SECONDS = Number(process.env.STREAM_STALE_SECONDS ?? 180);
 
@@ -43,5 +44,6 @@ export async function POST(req: Request) {
   for (const s of stale) if (await endStream(s.id)) ended++;
   await billPrivateShows();
   await q("delete from stream_bans where until is not null and until < now()");
+  await purgeExpiredDocuments();
   return NextResponse.json({ live: live.length, ended });
 }

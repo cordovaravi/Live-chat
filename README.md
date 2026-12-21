@@ -18,7 +18,7 @@ with Docker Compose (no Cloudflare, no per-minute video bills).
 | Money | Coins (1 coin = ₹1) via Razorpay Checkout (test mode). Gifts, Shoutouts (pinned paid messages), tip menu requests, tip goals with progress bar, private-show minutes/seats. Double-entry ledger in paise, idempotent, balanced and append-only at the database level. |
 | Private shows | During a live stream only. Text, voice or video, 1–8 seats, per-minute or per-seat coins. Game stays public while the creator's camera/mic move to the private room. 18+ gate for voice/video, rules screen, remove/report, not recorded. Closes with the stream. |
 | Engagement | Supporter levels (L1–L6 by lifetime spend) shown in chat, top supporters per stream and per 30 days. |
-| Creators | Studio, tip menu editor, goals, moderation, earnings (withdrawable / on hold / lifetime), KYC at first withdrawal (PAN + UPI or bank, encrypted), payout requests. |
+| Creators | Studio, tip menu editor, goals, moderation, earnings (withdrawable / on hold / lifetime), identity verification before going live (PAN + Aadhaar offline e-KYC with inline checks, instant approval or a review queue, see docs/KYC.md), payout details in the verified name (UPI or bank, encrypted), payout requests. |
 | Payouts | RazorpayX Payouts (UPI / IMPS / NEFT) after admin approval. Failed or reversed payouts return the money automatically. |
 | Admin | Live stats, payout approval queue, report queue with ban/unban. Auto-suspension after repeated reports. |
 | SEO | SSR pages, canonical URLs, JSON-LD (Organization, WebSite + SearchAction, ProfilePage, VideoObject + BroadcastEvent, BreadcrumbList), dynamic OG images, sitemap, robots, PWA manifest. |

@@ -9,68 +9,15 @@
  * Coin purchases are simulated with a correctly signed Razorpay webhook, because Checkout needs a browser.
  */
 import { createHmac, randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import pg from "pg";
 import { Room, RoomEvent } from "@livekit/rtc-node";
+import { APP, sleep, User, verifyCreator } from "./client.mjs";
 
-const APP = process.env.APP_URL ?? "http://localhost:3000";
 const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await db.connect();
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let step = 0;
 const ok = (msg) => console.log(`  ✓ ${++step}. ${msg}`);
-
-class User {
-  constructor(email) {
-    this.email = email;
-    this.cookies = new Map();
-    // A distinct client IP per test user, so Better Auth's per-IP sign-in rate limit doesn't trip.
-    this.ip = `10.0.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
-  }
-  async req(path, { method, body, raw, headers = {} } = {}) {
-    const res = await fetch(APP + path, {
-      method: method ?? (body === undefined && raw === undefined ? "GET" : "POST"),
-      headers: {
-        Origin: APP,
-        "X-Forwarded-For": this.ip,
-        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-        Cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; "),
-        ...headers,
-      },
-      body: raw ?? (body === undefined ? undefined : JSON.stringify(body)),
-      redirect: "manual",
-    });
-    for (const c of res.headers.getSetCookie()) {
-      const [kv] = c.split(";");
-      const i = kv.indexOf("=");
-      this.cookies.set(kv.slice(0, i), kv.slice(i + 1));
-    }
-    const text = await res.text();
-    let json;
-    try {
-      json = JSON.parse(text);
-    } catch {
-      json = text;
-    }
-    return { status: res.status, json };
-  }
-  async signIn() {
-    const s = await this.req("/api/auth/email-otp/send-verification-otp", { body: { email: this.email, type: "sign-in" } });
-    assert.equal(s.status, 200, JSON.stringify(s.json));
-    let otp;
-    for (let i = 0; i < 20 && !otp; i++) {
-      const log = await readFile(process.env.APP_LOG, "utf8");
-      const re = new RegExp(`to=${this.email.replace(/[.+]/g, "\\$&")}[^\\n]*\\n[^\\n]*code is (\\d{6})`, "g");
-      otp = [...log.matchAll(re)].pop()?.[1];
-      if (!otp) await sleep(200);
-    }
-    assert.ok(otp, "OTP not found in log");
-    const r = await this.req("/api/auth/sign-in/email-otp", { body: { email: this.email, otp } });
-    assert.equal(r.status, 200, JSON.stringify(r.json));
-    this.id = r.json.user.id;
-  }
-}
 
 function listen(room) {
   const events = [];
@@ -123,8 +70,12 @@ assert.equal((await viewer.req("/api/profile", { body: { handle, displayName: "D
 assert.equal((await viewer.req("/api/profile", { body: { handle: `vw_${run}`.slice(0, 24), displayName: "Viewer E2E", ageConfirmed: true } })).status, 200);
 ok("onboarding with live handle check; duplicate handle refused");
 
-// ---- Go live and watch ----
+// ---- Identity verification, then go live and watch ----
 assert.equal((await viewer.req("/api/streams", { body: { title: "x", gameSlug: null, language: "en", source: "browser" } })).status, 403);
+assert.equal((await creator.req("/api/streams", { body: { title: "x", gameSlug: null, language: "en", source: "browser" } })).status, 403);
+const verified = await verifyCreator(creator, { name: "Creator Efourtwoe" });
+assert.equal(verified.status, "approved", JSON.stringify(verified.checks));
+ok("unverified creators can't go live; PAN + Aadhaar verification approves automatically");
 const live = await creator.req("/api/streams", { body: { title: "E2E live class", gameSlug: "coding", language: "hi", tags: ["ranked"], source: "browser" } });
 assert.equal(live.status, 200, JSON.stringify(live.json));
 const streamId = live.json.streamId;
@@ -285,10 +236,11 @@ await croom.disconnect().catch(() => {});
 
 // ---- Payouts ----
 assert.equal((await creator.req("/api/payouts", { body: { amountRupees: 500 } })).status, 400);
-const kyc = await creator.req("/api/kyc", { body: { legalName: "Creator E2E", pan: "ABCDE1234F", method: "upi", vpa: "creator@okaxis", ageConfirmed: true } });
+const kyc = await creator.req("/api/kyc", { body: { method: "upi", vpa: "creator@okaxis" } });
 assert.equal(kyc.status, 200, JSON.stringify(kyc.json));
-const pan = await db.query("select pan_encrypted from kyc where user_id = $1", [creator.id]);
-assert.ok(!pan.rows[0].pan_encrypted.includes("ABCDE"), "PAN stored in clear");
+const pan = await db.query("select k.pan_encrypted, k.legal_name, k.pan_last4 from kyc k where user_id = $1", [creator.id]);
+assert.equal(pan.rows[0].legal_name, "CREATOR EFOURTWOE", "payout name comes from the verified PAN");
+assert.ok(pan.rows[0].pan_encrypted.startsWith("v1."), "PAN not encrypted");
 // Earnings are still on hold, and the ledger refuses edits that would skip the hold.
 await assert.rejects(
   db.query(`update ledger_entries set available_at = now() where account_id = (select id from ledger_accounts where owner_id = $1 and kind = 'earnings')`, [creator.id]),

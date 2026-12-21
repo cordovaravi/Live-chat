@@ -88,3 +88,15 @@ export function levelFor(spentCoins: number) {
 }
 
 export const TIP_MENU_MAX_ITEMS = 12;
+
+// Creator identity verification (PAN + Aadhaar). See docs/KYC.md.
+export const KYC = {
+  requiredToStream: (process.env.KYC_REQUIRED_TO_STREAM ?? "true") !== "false",
+  docRetentionDays: Number(process.env.KYC_DOC_RETENTION_DAYS ?? 90),
+  consentVersion: "2026-12-21",
+  panChecksPerDay: 5,
+  otpSendsPerDay: 5,
+  otpResendSeconds: 60,
+  otpValidSeconds: 10 * 60,
+  otpAttemptsPerCode: 5,
+} as const;

@@ -3,6 +3,8 @@ import { handler } from "@/lib/api";
 import { q, q1 } from "@/lib/db";
 import { createObsIngress, ingressService } from "@/lib/livekit";
 import { requireMember, HttpError } from "@/lib/session";
+import { KYC } from "@/lib/config";
+import { isVerified } from "@/lib/kyc/store";
 
 interface Row { ingress_id: string; kind: "rtmp" | "whip"; url: string; stream_key: string }
 
@@ -18,6 +20,7 @@ const Body = z.object({ kind: z.enum(["rtmp", "whip"]) });
 export const POST = handler(async (req: Request) => {
   const v = await requireMember();
   if (!v.profile.is_creator) throw new HttpError(403, "Turn on creator mode first");
+  if (KYC.requiredToStream && !(await isVerified(v.userId))) throw new HttpError(403, "Verify your identity before going live");
   const { kind } = Body.parse(await req.json());
   const old = await q1<Row>("select ingress_id from ingresses where creator_id = $1", [v.userId]);
   if (old) await ingressService().deleteIngress(old.ingress_id).catch(() => {});

@@ -4,6 +4,7 @@ import { MIN_PAYOUT_PAISE } from "@/lib/config";
 import { tx } from "@/lib/db";
 import { reservePayout } from "@/lib/ledger";
 import { requireMember, HttpError } from "@/lib/session";
+import { isVerified } from "@/lib/kyc/store";
 
 const Body = z.object({ amountRupees: z.number().int().positive() });
 
@@ -12,6 +13,7 @@ export const POST = handler(async (req: Request) => {
   const v = await requireMember();
   const { amountRupees } = Body.parse(await req.json());
   const paise = amountRupees * 100;
+  if (!(await isVerified(v.userId))) throw new HttpError(403, "Verify your identity before withdrawing");
   if (paise < MIN_PAYOUT_PAISE) throw new HttpError(400, `Minimum withdrawal is ₹${MIN_PAYOUT_PAISE / 100}`);
   return tx(async (c) => {
     const k = await c.query("select 1 from kyc where user_id = $1", [v.userId]);

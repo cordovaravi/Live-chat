@@ -4,6 +4,7 @@ import { CREATOR_SHARE_PERCENT, EARNINGS_HOLD_DAYS, MIN_PAYOUT_PAISE } from "@/l
 import { pool, q, q1 } from "@/lib/db";
 import { earningsSummary } from "@/lib/ledger";
 import { getViewer } from "@/lib/session";
+import { getVerification } from "@/lib/kyc/store";
 import { PayoutForms } from "./PayoutForms";
 
 export const metadata: Metadata = { title: "Earnings", robots: { index: false } };
@@ -15,7 +16,7 @@ export default async function EarningsPage() {
   const v = await getViewer();
   if (!v) redirect("/signin?next=/earnings");
   if (!v.profile?.is_creator) redirect("/account");
-  const [sum, kyc, payouts, byKind] = await Promise.all([
+  const [sum, kyc, payouts, byKind, ver] = await Promise.all([
     earningsSummary(pool, v.userId),
     q1<{ legal_name: string; pan_last4: string; method: string; vpa: string | null; bank_last4: string | null; ifsc: string | null }>(
       "select legal_name, pan_last4, method, vpa, bank_last4, ifsc from kyc where user_id = $1",
@@ -32,7 +33,9 @@ export default async function EarningsPage() {
        and e.created_at > now() - interval '30 days' group by t.kind order by paise desc`,
       [v.userId],
     ),
+    getVerification(v.userId),
   ]);
+  const verifiedName = ver?.status === "approved" ? (ver.pan_registered_name ?? ver.pan_name_entered) : null;
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-2xl font-extrabold">Earnings &amp; payouts</h1>
@@ -64,7 +67,7 @@ export default async function EarningsPage() {
           </ul>
         </section>
       )}
-      <PayoutForms kyc={kyc ?? null} availablePaise={sum.available} minPaise={MIN_PAYOUT_PAISE} />
+      <PayoutForms kyc={kyc ?? null} availablePaise={sum.available} minPaise={MIN_PAYOUT_PAISE} verifiedName={verifiedName} />
       <section>
         <h2 className="mb-2 font-bold">Payouts</h2>
         {payouts.length === 0 ? (
